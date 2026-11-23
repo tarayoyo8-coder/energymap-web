@@ -36336,6 +36336,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       try{ cls=q?window.zcClassify(q):null; }catch(e){}
       if(!q){ out.classList.remove('mx251on'); var o0=document.getElementById('mx251'); if(o0) o0.remove(); return; }  /* 点题材标签、没打字：走旧的 */
       if(cls && cls.topic==='fengshui' && window.__mx252){ ensureCSS(); hideOldHead(out); out.classList.add('mx251on'); return; }   /* 风水题交给 MX252 */
+      if(window.__mx261 && window.__mx261isZeri && window.__mx261isZeri(q)){ ensureCSS(); hideOldHead(out); out.classList.add('mx251on'); return; }   /* 择日题交给 MX261 */
       var b=build(r,q,cls,zh); if(!b) return;
       ensureCSS(); hideOldHead(out); out.classList.add('mx251on');
       var h=html(b,zh), old=document.getElementById('mx251');
@@ -37294,6 +37295,287 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
   tick();
   [120,400,1000,2000].forEach(function(ms){ setTimeout(function(){ tick(); hookLang(); paintBP(); },ms); });
   document.addEventListener('click',function(){ setTimeout(tick,90); },true);
+})();
+</script>
+
+<script>
+/* ===== MX261 · 每日一问「择日」：问哪天办事好，可以指定下个月、某个月、某一周或某一天 =====
+   以前：只按当天起的课给「最近的应期」，问不了下个月，也认不出「哪天搬进去好」。
+   现在：认出「挑日子」的问法 → 读出要办的事（搬家入宅/结婚/开业/签约/出行/动工/手术）和时间段（下个月、12 月、下周、某月某日…）
+        → 用传统择日法在那一段里逐日排：建除十二神、黄道黑道、月破岁破、归忌，再加「不冲你的生肖和日柱」「合你的喜用」。
+   全部本机算，不联网。挂在 MX251 的答案层上：择日题的顶部块换成日子清单。 */
+(function(){
+  if(window.__mx261) return; window.__mx261=1;
+  var BR='子丑寅卯辰巳午未申酉戌亥', ST='甲乙丙丁戊己庚辛壬癸';
+  var ZOD_ZH=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'], ZOD_EN=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+  var JC_ZH=['建','除','满','平','定','执','破','危','成','收','开','闭'];
+  var JC_EN=['Establish','Remove','Full','Balance','Settle','Hold','Break','Danger','Complete','Receive','Open','Close'];
+  var JC_SC=[-1,2,-1,-1,2,2,-9,2,3,-1,3,-4];   /* 建满平收黑，除危定执黄，成开皆可用，闭破不相当 */
+  var HD_ZH=['青龙','明堂','天刑','朱雀','金匮','天德','白虎','玉堂','天牢','玄武','司命','勾陈'];
+  var HD_EN=['Azure Dragon','Bright Hall','Heavenly Punishment','Vermilion Bird','Golden Coffer','Heavenly Virtue','White Tiger','Jade Hall','Heavenly Prison','Dark Tortoise','Life Governor','Hook Array'];
+  var HD_GOOD={0:1,1:1,4:1,5:1,7:1,10:1};
+  var WK_ZH=['周日','周一','周二','周三','周四','周五','周六'], WK_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var MON_FULL=['january','february','march','april','may','june','july','august','september','october','november','december'];
+  var BMAP={2:2,3:3,4:4,5:5,6:6,7:7,8:8,9:9,10:10,11:11,12:0,1:1};
+
+  /* ---------- 办的是什么事 ---------- */
+  var ACTS=[
+    ['move',   /搬(家|进|入|过去|到|去|新家|新房)?|入宅|入伙|乔迁|迁居|入住|住进|进宅|进新房|move in|moving in|move into|moving (day|house|home)|move house|relocat|house ?warming/i, ['搬家入宅','moving in']],
+    ['wedding',/结婚|婚礼|婚宴|订婚|领证|嫁娶|办酒|摆酒|迎亲|过门|wedding|get(ting)? married|marry|engagement|tie the knot/i, ['结婚嫁娶','a wedding']],
+    ['open',   /开业|开张|开店|开幕|开市|揭牌|剪彩|上线|发布|grand opening|open(ing)? (the|my|our|a) (shop|store|business|restaurant|clinic|studio|office)|launch/i, ['开业开张','an opening or launch']],
+    ['sign',   /签约|签合同|签字|立约|过户|交房|收房|成交|交易|提车|买车|买房|下定|交定金|sign(ing)?|closing|close on|contract|handover|pick up (the|my) car/i, ['签约交易','signing or closing a deal']],
+    ['travel', /出行|出发|出门|启程|动身|远行|旅行|旅游|出差|出国|飞(去|往|到)?|travel|trip|fly|flight|depart|set off|leave for|journey/i, ['出行','travel']],
+    ['build',  /装修|动工|动土|开工|修造|破土|翻新|上梁|安门|renovat|remodel|construction|break(ing)? ground|start (the )?(work|build)/i, ['装修动工','starting building or renovation work']],
+    ['medical',/手术|开刀|拔牙|种牙|surgery|operation|procedure/i, ['手术求医','a medical procedure']],
+    ['bed',    /安床|换床|买床|new bed|set up (the|a) bed/i, ['安床','setting up a bed']]
+  ];
+  function actOf(t){ for(var i=0;i<ACTS.length;i++) if(ACTS[i][1].test(t)) return ACTS[i]; return ['any',null,['办要紧事','important matters']]; }
+
+  /* ---------- 是不是在挑日子 ---------- */
+  var PICK=/哪天|哪一天|哪几天|哪个日子|什么日子|择日|择吉|吉日|挑.{0,4}日子|选.{0,4}日子|看.{0,3}日子|定.{0,3}日子|which (day|date)|what (day|date)|best (day|date)|pick (a|the) (day|date)|choose (a|the) (day|date)|set (a|the) date|auspicious/i;
+  var PICKW=/好日子|日子好|几号|哪号|good (day|date)|lucky (day|date)/i;                 /* 弱信号：要同时说了办什么事才算 */
+  var FAV=/好|合适|适合|宜|吉|顺|办|best|good|auspicious|lucky|right/i;
+  var THIRD=/^(他|她|他们|她们|对方|老公|老婆|男友|女友|男朋友|女朋友|孩子|儿子|女儿|爸|妈)|\b(he|she|they|him|her)\b/i;
+  var GOODQ=/好不好|好吗|行不行|行吗|可以吗|可不可以|能不能|合适|适合|适不适合|宜不宜|吉利|吉不吉|顺不顺|好$|is it (good|ok|okay|fine|lucky|auspicious)|a good (day|time|date)|good to|ok to|okay to|should (i|we)/i;
+  var WHEN=/什么时候|何时|几时|when (should|can|is|do|shall)/i;
+  var PERIOD=/下个?月|下下个?月|这个?月|本月|下周|下星期|下礼拜|这周|本周|这星期|周末|月底|月初|上旬|中旬|下旬|明天|后天|大后天|\d{1,2}\s*月|[一二三四五六七八九十]{1,3}月|\d{1,2}\s*[号日]|\d{1,2}[\/\.]\d{1,2}|next (month|week|weekend)|this (month|week|weekend)|tomorrow|in (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|\d{1,2}(st|nd|rd|th)|within \d+ days|\d+\s*天内|半个月内|两周内/i;
+  function isZeri(t){
+    var a=actOf(t)[0], strong=PICK.test(t), weak=PICKW.test(t);
+    if(THIRD.test(t) && !FAV.test(t)) return false;                 /* 「他哪天回来」是问应期，不是挑日子 */
+    if(a!=='any' && (strong||weak)) return true;                    /* 「哪天搬进去」「几号签约好」 */
+    if(a==='any') return strong && FAV.test(t);                     /* 「下个月哪天好」「哪天办事吉利」 */
+    if(PERIOD.test(t) && (GOODQ.test(t)||WHEN.test(t))) return true;  /* 「下个月搬家好吗」「12月15号签约行不行」 */
+    if(WHEN.test(t) && /好|合适|适合|宜|吉|best|good|right time/i.test(t) && a!=='wedding' && a!=='travel') return true;   /* 「什么时候搬进去好」 */
+    if(/今天|今日|today/i.test(t) && /(适合|宜不宜|能不能|可以|good day|ok to|okay to)/i.test(t) && (a==='move'||a==='open'||a==='sign'||a==='build'||a==='wedding'||a==='bed')) return true;
+    return false;
+  }
+
+  /* ---------- 读出时间段 ---------- */
+  var CN={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12,'两':2};
+  function D0(d){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+  function addD(d,n){ var x=D0(d); x.setDate(x.getDate()+n); return x; }
+  function mEnd(y,m){ return new Date(y,m,0).getDate(); }   /* m: 1-12 */
+  function period(t, now){
+    now=D0(now||new Date()); var y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate(), mm, dd, yy, x;
+    function month(yy,mm,label){ var a=new Date(yy,mm-1,1), b=new Date(yy,mm-1,mEnd(yy,mm)); if(a<=now) a=addD(now,1); return part({a:a,b:b,kind:'month',y:yy,m:mm}); }
+    function part(p){   /* 上旬/中旬/下旬/月初/月底 */
+      if(p.kind!=='month') return p; var e=mEnd(p.y,p.m), lo=1, hi=e, tag='';
+      if(/上旬|early/i.test(t)){ hi=10; tag='early'; } else if(/中旬|mid/i.test(t)){ lo=11; hi=20; tag='mid'; } else if(/下旬|late/i.test(t)){ lo=21; tag='late'; }
+      else if(/月初|beginning of|start of/i.test(t)){ hi=7; tag='start'; } else if(/月底|月末|end of/i.test(t)){ lo=e-6; tag='end'; }
+      var a=new Date(p.y,p.m-1,lo), b=new Date(p.y,p.m-1,hi); if(a<=now) a=addD(now,1); if(b<a) b=a; p.a=a; p.b=b; p.tag=tag; return p;
+    }
+    function one(dt){ return {a:dt,b:dt,kind:'date'}; }
+    function fut(mm,dd){ var yy=y; var dt=new Date(yy,mm-1,dd); if(dt<now) dt=new Date(yy+1,mm-1,dd); return dt; }
+    /* 一段日期：12月10号到20号 / Dec 10 to 20 */
+    x=t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[号日]?\s*(?:到|至|-|~|—)\s*(?:(\d{1,2})\s*月)?\s*(\d{1,2})\s*[号日]/);
+    if(x){ var a1=fut(+x[1],+x[2]); var b1=new Date(a1.getFullYear(),(x[3]?+x[3]:+x[1])-1,+x[4]); if(b1<a1) b1=a1; return {a:a1,b:b1,kind:'range'}; }
+    /* 具体某一天 */
+    if(/大后天/.test(t)) return one(addD(now,3));
+    if(/后天|day after tomorrow/i.test(t)) return one(addD(now,2));
+    if(/明天|明日|tomorrow/i.test(t)) return one(addD(now,1));
+    x=t.match(/(明年)?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[号日]?/);
+    if(x && +x[2]>=1 && +x[2]<=12 && +x[3]>=1 && +x[3]<=31){ var dt=x[1]? new Date(y+1,+x[2]-1,+x[3]) : fut(+x[2],+x[3]); return one(dt); }
+    x=t.match(/(下下个?月|下个?月|这个?月|本月)\s*(\d{1,2})\s*[号日]/);
+    if(x){ var off=/下下/.test(x[1])?2:/下/.test(x[1])?1:0; var dt2=new Date(y,m-1+off,+x[2]); return one(dt2); }
+    x=t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i) ;
+    if(x){ mm=MON_EN.map(function(s){return s.toLowerCase();}).indexOf(x[1].toLowerCase().slice(0,3))+1; return one(fut(mm,+x[2])); }
+    x=t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/i);
+    if(x){ mm=MON_EN.map(function(s){return s.toLowerCase();}).indexOf(x[2].toLowerCase().slice(0,3))+1; return one(fut(mm,+x[1])); }
+    x=t.match(/(?:^|[^\d])(\d{1,2})[\/\.](\d{1,2})(?:[^\d]|$)/);
+    if(x && +x[1]>=1 && +x[1]<=12 && +x[2]>=1 && +x[2]<=31) return one(fut(+x[1],+x[2]));
+    x=t.match(/(?:^|[^\d月])(\d{1,2})\s*[号日]/);
+    if(x && +x[1]>=1 && +x[1]<=31){ var dt3=new Date(y,m-1,+x[1]); if(dt3<now) dt3=new Date(y,m,+x[1]); return one(dt3); }
+    x=t.match(/\bon the (\d{1,2})(?:st|nd|rd|th)\b/i);
+    if(x){ var dt4=new Date(y,m-1,+x[1]); if(dt4<now) dt4=new Date(y,m,+x[1]); return one(dt4); }
+    if(/今天|今日|\btoday\b/i.test(t)) return one(now);
+    /* 周 */
+    var wd=now.getDay(), toMon=((8-wd)%7)||7;   /* 到下周一的天数 */
+    if(/下周末|next weekend/i.test(t)){ var s1=addD(now,toMon+5); return {a:s1,b:addD(s1,1),kind:'week'}; }
+    if(/周末|weekend/i.test(t)){ var sat=addD(now,(6-wd+7)%7||7); if(wd===6) sat=addD(now,7); return {a:sat,b:addD(sat,1),kind:'week'}; }
+    if(/下周|下星期|下礼拜|next week/i.test(t)){ var mon=addD(now,toMon); return {a:mon,b:addD(mon,6),kind:'week'}; }
+    if(/这周|本周|这星期|这礼拜|this week/i.test(t)){ var a2=addD(now,1), b2=addD(now,(7-wd)%7); if(b2<a2) b2=a2; return {a:a2,b:b2,kind:'week'}; }
+    /* 月 */
+    if(/下下个?月/.test(t)){ var q2=new Date(y,m+1,1); return month(q2.getFullYear(),q2.getMonth()+1); }
+    if(/下个?月|next month/i.test(t)){ var q1=new Date(y,m,1); return month(q1.getFullYear(),q1.getMonth()+1); }
+    if(/这个?月|本月|this month/i.test(t)) return month(y,m);
+    x=t.match(/(明年)?\s*(\d{1,2})\s*月/);
+    if(x && +x[2]>=1 && +x[2]<=12){ mm=+x[2]; yy=x[1]?y+1:(mm<m?y+1:y); return month(yy,mm); }
+    x=t.match(/(明年)?\s*(十[一二]|[一二三四五六七八九十])月/);
+    if(x && CN[x[2]]){ mm=CN[x[2]]; yy=x[1]?y+1:(mm<m?y+1:y); return month(yy,mm); }
+    x=t.match(/\b(?:in|next|this|during)?\s*(january|february|march|april|june|july|august|september|october|november|december|may)\b/i);
+    if(x){ mm=MON_FULL.indexOf(x[1].toLowerCase())+1; yy=(mm<m?y+1:y); return month(yy,mm); }
+    x=t.match(/\bin (jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\b/i);
+    if(x){ mm=MON_EN.map(function(s){return s.toLowerCase();}).indexOf(x[1].toLowerCase().slice(0,3))+1; yy=(mm<m?y+1:y); return month(yy,mm); }
+    /* 多少天内 */
+    x=t.match(/(\d{1,3})\s*天内|within (\d{1,3}) days|next (\d{1,3}) days/i);
+    if(x){ var n=Math.min(120,Math.max(3,+(x[1]||x[2]||x[3]))); return {a:addD(now,1),b:addD(now,n),kind:'span'}; }
+    if(/半个月内|两周内|two weeks|fortnight/i.test(t)) return {a:addD(now,1),b:addD(now,14),kind:'span'};
+    if(/月底|月末|end of (the|this) month/i.test(t)) return month(y,m);
+    return {a:addD(now,1),b:addD(now,30),kind:'default'};
+  }
+
+  /* ---------- 一天的底子 ---------- */
+  function dayInfo(dt){
+    var y=dt.getFullYear(), m=dt.getMonth()+1, d=dt.getDate();
+    var gz=dayGZidx(y,m,d), ds=gz[0], db=gz[1];
+    var td=termDay(y,m), jm=(d>=td)?m:(m===1?12:m-1), mb=BMAP[jm];
+    var yy=(m<2||(m===2&&d<termDay(y,2)))?y-1:y, yb=((yy-4)%12+12)%12;
+    var jc=(db-mb+12)%12, start=((mb-2+12)%6)*2, hd=(db-start+12)%12;
+    var guiji=([2,5,8,11].indexOf(mb)>=0)?1:([0,3,6,9].indexOf(mb)>=0)?2:0;   /* 归忌：孟月丑、仲月寅、季月子 */
+    return {dt:dt,y:y,m:m,d:d,ds:ds,db:db,mb:mb,yb:yb,jc:jc,hd:hd,suipo:((yb+6)%12===db),guiji:(db===guiji),chong:(db+6)%12};
+  }
+  function me(){   /* 本人：生肖支、日支、喜忌 */
+    try{ if(typeof chart==='undefined'||!chart||!chart.P) return null;
+      var o={yb:chart.P[0][2], db:chart.P[2][2], xi:null, ji:null};
+      try{ var X=xiJiCalc(); o.xi=X.xi; o.ji=X.ji; }catch(e){}
+      return o; }catch(e){ return null; }
+  }
+  function score(i, act, M){
+    var sc=JC_SC[i.jc], why=[], bad=[];
+    if(act==='medical'){ if(i.jc===1) sc=3; if(i.jc===6) sc=0; }           /* 除日宜除病；破日旧说宜求医破疾 */
+    if(act==='open' && i.jc===2) sc=1;                                      /* 满日：开市取「满」意 */
+    if(act==='travel' && i.jc===7) sc=-1;                                   /* 危日忌登高远行 */
+    if(HD_GOOD[i.hd]) sc+=2; else sc-=1;
+    if(i.suipo){ sc-=3; bad.push('suipo'); }
+    if((act==='move'||act==='travel') && i.guiji){ sc-=4; bad.push('guiji'); }
+    var veto = (i.jc===6 && act!=='medical') || i.jc===11;
+    if(M){
+      if(i.chong===M.yb){ veto=true; bad.push('chongSx'); }
+      if(i.chong===M.db){ veto=true; bad.push('chongRi'); }
+      if(M.xi){ var e1=SE[i.ds], e2=SE[BMAIN[i.db]], k=0; [e1,e2].forEach(function(e){ if(M.xi.has(e)) k++; if(M.ji&&M.ji.has(e)) k--; }); if(k>0){ sc+=1; why.push('xi'); } if(k<0) sc-=1; }
+    }
+    return {sc:sc, veto:veto, why:why, bad:bad};
+  }
+  function grade(s){ return s.veto?0 : s.sc>=5?4 : s.sc>=3?3 : s.sc>=1?2 : 1; }   /* 0 忌 1 不宜 2 平 3 吉 4 上吉 */
+
+  /* ---------- 文字 ---------- */
+  function fd(dt,zh,withY){ var now=new Date(); var yr=(withY||dt.getFullYear()!==now.getFullYear());
+    return zh? ((yr?dt.getFullYear()+'年':'')+(dt.getMonth()+1)+'月'+dt.getDate()+'日 '+WK_ZH[dt.getDay()]) : (WK_EN[dt.getDay()]+' '+MON_EN[dt.getMonth()]+' '+dt.getDate()+(yr?' '+dt.getFullYear():'')); }
+  function tags(i,zh){ return zh? (ST[i.ds]+BR[i.db]+'日 · '+JC_ZH[i.jc]+'日 · '+HD_ZH[i.hd]+(HD_GOOD[i.hd]?'（黄道）':'（黑道）')+' · 冲'+ZOD_ZH[i.chong])
+                              : (JC_EN[i.jc]+' day · '+HD_EN[i.hd]+(HD_GOOD[i.hd]?' (bright)':' (dark)')+' · clashes the '+ZOD_EN[i.chong]); }
+  function reason(i,s,zh){
+    var a=[];
+    if(s.bad.indexOf('chongSx')>=0) a.push(zh?'冲你的生肖':'clashes your birth-year animal');
+    if(s.bad.indexOf('chongRi')>=0) a.push(zh?'冲你的日柱':'clashes your day pillar');
+    if(i.jc===6) a.push(zh?'月破日':'the month-breaker day');
+    if(i.jc===11) a.push(zh?'闭日':'a Close day');
+    if(s.bad.indexOf('suipo')>=0) a.push(zh?'岁破':'clashes the year');
+    if(s.bad.indexOf('guiji')>=0) a.push(zh?'归忌日，忌入宅远行':'a "return-taboo" day for moving in or long trips');
+    if(!a.length && !HD_GOOD[i.hd] && JC_SC[i.jc]<0) a.push(zh?'建除和黄道都不帮忙':'neither cycle favours it');
+    if(s.why.indexOf('xi')>=0 && !s.veto) a.push(zh?'合你的喜用':'matches your helpful elements');
+    return a.join(zh?'，':'; ');
+  }
+  var G_ZH=['忌','不宜','平','吉','上吉'], G_EN=['avoid','not advised','neutral','good','very good'];
+  var G_COL=['#c0503a','#c98a3a','#8a8f98','#3f8a4a','#2f7a3f'];
+
+  function scan(p, act, M){
+    var out=[], n=Math.round((p.b-p.a)/86400000)+1; n=Math.min(Math.max(n,1),124);
+    for(var k=0;k<n;k++){ var dt=addD(p.a,k), i=dayInfo(dt), s=score(i,act,M); out.push({i:i,s:s,g:grade(s)}); }
+    return out;
+  }
+  function build(q, zh, now){
+    if(typeof dayGZidx!=='function'||typeof termDay!=='function') return null;
+    var A=actOf(q), act=A[0], aname=zh?A[2][0]:A[2][1], p=period(q,now), M=me(), rows, h='', title, lines=[], note;
+    var esc=function(s){ return (''+(s==null?'':s)).replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    function row(r,strong){ var col=G_COL[r.g], rs=reason(r.i,r.s,zh);
+      return '<div style="padding:6px 0;border-top:1px solid rgba(128,128,128,.18)"><b style="color:'+col+'">'+esc(fd(r.i.dt,zh))+'</b> <span style="font-size:.78em;padding:1px 7px;border-radius:9px;background:'+col+';color:#fff">'+(zh?G_ZH[r.g]:G_EN[r.g])+'</span>'
+        +'<div style="font-size:.8em;opacity:.8;line-height:1.5">'+esc(tags(r.i,zh))+(rs?' · '+esc(rs):'')+'</div></div>'; }
+    var head, sub='', body='';
+    if(p.kind==='date'){
+      var today0=D0(now||new Date()), ns=addD(p.a,-7); if(ns<=today0) ns=addD(today0,1);
+      var one=scan(p,act,M)[0], near=scan({a:ns,b:addD(p.a,14)},act,M)
+        .filter(function(r){ return r.g>=3 && +r.i.dt!==+p.a; })
+        .sort(function(a,b){ return Math.abs(a.i.dt-p.a)-Math.abs(b.i.dt-p.a); }).slice(0,3);
+      var v=one.g;
+      head=zh? (fd(p.a,true)+aname+'：'+['不建议用这天。','不太理想，能换就换。','平平，可以用，但不出彩。','是个好日子，可以定。','是上好的日子，就定这天。'][v])
+             : (fd(p.a,false)+' for '+aname+': '+['not a day to use.','not ideal — change it if you can.','neutral — usable, nothing special.','a good day — you can set it.','a very good day — go with it.'][v]);
+      body=row(one,true);
+      if(v<3 && near.length){ sub=zh?'前后更好的日子：':'Better days nearby:'; near.sort(function(a,b){return a.i.dt-b.i.dt;}).forEach(function(r){ body+=row(r); }); }
+      else if(v<3){ sub=zh?'前后两周没有明显更好的日子，可以把范围放宽到整个月再问一次。':'No clearly better day within two weeks either side — ask again for the whole month.'; }
+    } else {
+      rows=scan(p,act,M);
+      var good=rows.filter(function(r){return r.g>=3;}).sort(function(a,b){ return (b.s.sc-a.s.sc)||(a.i.dt-b.i.dt); }).slice(0,p.kind==='week'?3:5).sort(function(a,b){return a.i.dt-b.i.dt;});
+      var bad=rows.filter(function(r){return r.g===0;}).slice(0,p.kind==='week'?2:4);
+      var span= p.kind==='month' ? (zh? ((p.y!==D0(now||new Date()).getFullYear()?p.y+'年':'')+p.m+'月'+({early:'上旬',mid:'中旬',late:'下旬',start:'月初',end:'月底'}[p.tag]||'')) : (({early:'early ',mid:'mid-',late:'late ',start:'early ',end:'late '}[p.tag]||'')+MON_EN[p.m-1]+(p.y!==D0(now||new Date()).getFullYear()?' '+p.y:'')))
+               : (zh? (fd(p.a,true).replace(/ 周.$/,'')+'到'+fd(p.b,true).replace(/ 周.$/,'')) : (MON_EN[p.a.getMonth()]+' '+p.a.getDate()+' – '+MON_EN[p.b.getMonth()]+' '+p.b.getDate()));
+      if(good.length){
+        head=zh? (span+'，适合'+aname+'的日子有 '+good.length+' 个，最好的是 '+fd(good.slice().sort(function(a,b){return (b.s.sc-a.s.sc)||(a.i.dt-b.i.dt);})[0].i.dt,true)+'。')
+               : (span+': '+good.length+' good day'+(good.length>1?'s':'')+' for '+aname+'; the best is '+fd(good.slice().sort(function(a,b){return (b.s.sc-a.s.sc)||(a.i.dt-b.i.dt);})[0].i.dt,false)+'.');
+        body+='<div style="font-size:.8em;font-weight:700;color:#3f8a4a;margin-top:6px">'+(zh?'✔ 可以用的日子':'✔ Days you can use')+'</div>'; good.forEach(function(r){ body+=row(r); });
+      } else {
+        var ok=rows.filter(function(r){return r.g===2;}).slice(0,3);
+        head=zh? (span+'没有特别好的'+aname+'日子'+(ok.length?'，只有几天平平可用。':'，建议换一段时间再挑。')) : (span+' has no clearly good day for '+aname+(ok.length?'; a few are neutral and usable.':'; try another period.'));
+        ok.forEach(function(r){ body+=row(r); });
+      }
+      if(bad.length){ body+='<div style="font-size:.8em;font-weight:700;color:#c0503a;margin-top:8px">'+(zh?'✕ 要避开的日子':'✕ Days to avoid')+'</div>'; bad.forEach(function(r){ body+=row(r); }); }
+      if(p.kind==='default') sub=zh?'你没说哪一段时间，先按往后 30 天排。可以直接问「下个月哪天…」「12 月哪天…」「12 月 15 号行不行」。':'You didn\'t name a period, so this covers the next 30 days. You can ask "which day next month…", "which day in December…", or "is Dec 15 okay".';
+    }
+    note= M ? (zh? ('已避开冲你生肖（属'+ZOD_ZH[M.yb]+'）和冲你日柱的日子。'+(act==='move'?'每行末尾写了这天冲哪个生肖，同住的家人也别被冲到。':act==='wedding'?'每行末尾写了这天冲哪个生肖，新人双方也别被冲到。':'')) : ('Days that clash your birth-year animal ('+ZOD_EN[M.yb]+') or your day pillar are already excluded.'+(act==='move'||act==='wedding'?' Each line names the animal that day clashes — check the others involved too.':'')))
+              : (zh? '还没有你的命盘，所以没算「不冲你的生肖和日柱」。先在「我的命盘」填好生日，再问一次更准。每行末尾写了这天冲哪个生肖，可以自己对一下。' : 'No birth chart yet, so clashes with your own birth year and day are not checked. Fill in your birth date under "My chart" and ask again. Each line names the animal that day clashes.');
+    if(act==='medical') note+=(zh?' 手术时间以医生的安排为准，这里只作参考。':' For any procedure, go by your doctor\'s schedule; this is only a reference.');
+    var col=G_COL[3];
+    h='<div id="mx251" data-mx261="1" style="margin:6px 0 8px;padding:11px 13px;border-radius:12px;background:rgba(128,128,128,.10);border-left:4px solid '+col+'">'
+      +'<div style="font-size:.74em;opacity:.6;letter-spacing:.5px;margin-bottom:3px">'+(zh?'择日':'PICKING A DAY')+' <span style="opacity:.8">· '+esc(aname)+'</span></div>'
+      +'<div style="font-weight:700;font-size:1.02em;line-height:1.5">'+esc(head)+'</div>'
+      +(sub?'<div style="font-size:.84em;margin-top:6px;line-height:1.6;opacity:.9">'+esc(sub)+'</div>':'')
+      +body
+      +'<div style="font-size:.78em;margin-top:8px;line-height:1.6;opacity:.85">'+esc(note)+'</div>'
+      +'<div style="font-size:.7em;opacity:.5;margin-top:6px">'+(zh?'按传统择日法排：建除十二神、黄道黑道、月破岁破'+(act==='move'||act==='travel'?'、归忌':'')+'。老黄历是习俗参考，不是保证；下面这一课是今天起的，看的是这件事的大势。':'Ranked by the traditional almanac: the twelve day-officers, bright and dark days, month and year breakers. An almanac is custom, not a guarantee; the cast below was made today and reads the overall momentum of the matter.')+'</div></div>';
+    return {html:h, head:head, act:act, period:p, good:(rows||[]).filter(function(r){return r.g>=3;}).length};
+  }
+  window.__mx261Build=build; window.__mx261isZeri=isZeri; window.__mx261period=period; window.__mx261dayInfo=dayInfo;
+
+  /* ---------- 分类：挑日子的问法都归到「择日」 ---------- */
+  function hookClassify(){
+    if(typeof window.zcClassify!=='function' || !window.zcClassify.__mx251) return false;
+    if(window.zcClassify.__mx261) return true;
+    var _o=window.zcClassify;
+    var w=function(text){
+      var t=''+(text||''), r=null; try{ r=_o.apply(this,arguments); }catch(e){}
+      if(!t) return r;
+      if(!r && window._zcQrefuse) return r;                       /* 拒答的照旧拒答 */
+      if(isZeri(t)){
+        var cat=(window.__mx251_ENGINE_CAT&&window.__mx251_ENGINE_CAT.zeri)||'home';
+        var n={cat:cat, topic:'zeri', intent:'时机', scope:'day', via:'mx261', __mx261:1};
+        try{ window._zcQintent=n.intent; window._zcQtopic=n.topic; window._zcQtext=t; window._zcQscope=n.scope; }catch(e){}
+        return n;
+      }
+      return r;
+    };
+    for(var k in _o){ if(/^__/.test(k)) try{ w[k]=_o[k]; }catch(e){} }
+    w.__mx261=1; window.zcClassify=w; try{ zcClassify=w; }catch(e){}
+    return true;
+  }
+  /* ---------- 挂接：MX251 的 place() 之后，把择日题的块换掉 ---------- */
+  function swap(){
+    try{
+      var out=document.getElementById('zcOut'); if(!out) return;
+      var q=window._zcQ||''; if(!q) return;
+      var cls=null; try{ cls=window.zcClassify(q); }catch(e){}
+      if(!isZeri(q)) return;
+      if(!cls && window._zcQrefuse) return;
+      if(out.classList.contains('mx251refuse')) return;
+      var zh=(typeof lang!=='undefined'&&lang==='zh');
+      var b=build(q,zh); if(!b) return;
+      var old=document.getElementById('mx251');
+      if(old){ if(old.getAttribute('data-mx261')!=='1' || old.outerHTML!==b.html) old.outerHTML=b.html; }
+      else if(out.children.length>=1) out.insertAdjacentHTML('afterbegin',b.html);
+      out.classList.add('mx251on');
+    }catch(e){ try{console.warn('mx261',e);}catch(_){} }
+  }
+  function hookRender(){
+    if(typeof window.zcRender!=='function' || !window.zcRender.__mx251) return false;
+    if(window.zcRender.__mx261) return true;
+    var _r=window.zcRender;
+    var w=function(r){ var o=_r.apply(this,arguments); swap(); [650,1350,2450,3550].forEach(function(t){ setTimeout(swap,t); }); return o; };
+    for(var k in _r){ if(/^__/.test(k)) try{ w[k]=_r[k]; }catch(e){} }
+    w.__mx261=1; window.zcRender=zcRender=w;
+    return true;
+  }
+  function boot(){ var a=hookClassify(), b=hookRender(); if(!(a&&b)) setTimeout(boot,300); }
+  if(document.readyState!=='loading') boot(); else window.addEventListener('DOMContentLoaded', boot);
+  [900,2000,3400,4700,6200,8000].forEach(function(ms){ setTimeout(boot, ms); });
 })();
 </script>
 
