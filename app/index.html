@@ -4274,7 +4274,7 @@ const NAMES = [
   ['火天大有','火泽睽','离为火','火雷噬嗑','火风鼎','火水未济','火山旅','火地晋'],
   ['雷天大壮','雷泽归妹','雷火丰','震为雷','雷风恒','雷水解','雷山小过','雷地豫'],
   ['风天小畜','风泽中孚','风火家人','风雷益','巽为风','风水涣','风山渐','风地观'],
-  ['水天需','水泽节','水火既济','水雷屯','坎为水','水风井','水山蹇','水地比'],
+  ['水天需','水泽节','水火既济','水雷屯','水风井','坎为水','水山蹇','水地比'],
   ['山天大畜','山泽损','山火贲','山雷颐','山风蛊','山水蒙','艮为山','山地剥'],
   ['地天泰','地泽临','地火明夷','地雷复','地风升','地水师','地山谦','坤为地'],
 ];
@@ -35963,8 +35963,8 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       en:{s:'the money owed',y:['That money won\'t come back today — they can\'t or won\'t; don\'t press yet.','That money is stuck — they\'re stalling; part of it may return.','Most of that money comes back — press in writing, don\'t burn the bridge.','That money is recoverable — ask today, firmly.'],d:['Don\'t press today; secure the evidence','Send one formal written reminder','Set a clear repayment date','Ask in person, today']}},
     recover:{zh:{s:'病情',y:['今日不见缓，反有加重之象：别硬扛，该看医生就看。','今日持平：没明显好转，观察一天，别加东西。','今日开始缓，不是一下子好：顺着它，别折腾。','今日明显转好：把握住，多睡少耗。'],d:['今天就去看医生','观察一天，记下症状变化','休息，热敷或按医嘱','趁好转把睡眠补足']},
       en:{s:'the recovery',y:['No relief today, if anything worse — don\'t tough it out; see a doctor.','Flat today — no clear improvement; watch for a day, add nothing new.','It starts to ease today, not all at once — go with it, don\'t fuss.','A clear turn for the better today — hold it: more sleep, less strain.'],d:['See a doctor today','Watch for a day; note the changes','Rest; warmth or as prescribed','Catch up on sleep while it turns']}},
-    sport:{zh:{s:'去运动',y:['今日不宜剧烈运动：身体承不住，容易伤。','今日运动看身体：热身够了再上，别硬拼。','今日可以动：中等强度，留三分力。','今日适合运动：状态在线，放开踢。'],d:['改成散步或休息','热身十分钟再决定','中等强度，别逞强','放开踢，注意护具']},
-      en:{s:'the game',y:['Not a day for hard exercise — the body won\'t carry it; injury risk.','Exercise today depends on the body — warm up fully, don\'t force it.','You can play today — moderate effort, keep a third in reserve.','A good day to play — you\'re in form; go for it.'],d:['Swap it for a walk or rest','Warm up ten minutes, then decide','Moderate effort, no heroics','Go all out; wear your protection']}},
+    sport:{zh:{s:'去运动',y:['今天身体偏紧，不是运动的好日子：真要去就少动一会儿、别拼抢。','今天可以去，状态一般：热身做足，别硬拼。','今天可以去：中等强度，留三分力。','今天适合运动：状态在线，放开踢。'],d:['只踢半场，或者改成慢跑散步','热身十分钟再上场','中等强度，别逞强','放开踢，注意护具']},
+      en:{s:'the game',y:['Your body reads tight today — not the best day for it. If you go, keep it short and skip the hard tackles.','You can go today; form is average — warm up fully and don\'t force it.','You can play today — moderate effort, keep a third in reserve.','A good day to play — you\'re in form; go for it.'],d:['Play a half, or swap it for an easy jog','Warm up ten minutes before you start','Moderate effort, no heroics','Go all out; wear your protection']}},
     babysex:{zh:{s:'胎儿男女',y:['','','',''],d:['','','','']},en:{s:'the baby\'s sex',y:['','','',''],d:['','','','']}},
     birth:{zh:{s:'顺产',y:['顺产今日看偏难：多做准备，听医生的，别执着一种方式。','顺产五五开：条件在变，医生说什么就什么。','顺产有望：体力要留够，多走动。','顺产之象：条件顺，安心待产。'],d:['听医生的，别执着','把待产包和方案都备两套','每天走动，练呼吸','安心，准备好了']},
       en:{s:'a natural delivery',y:['A natural delivery looks harder today — prepare, follow the doctor, don\'t fix on one method.','A natural delivery is 50/50 — conditions are shifting; whatever the doctor says.','A natural delivery is likely — keep your strength; keep walking.','The signs favour a natural delivery — conditions run smoothly; rest easy.'],d:['Follow the doctor; don\'t fixate','Pack for both plans','Walk daily; practise breathing','Rest easy; you\'re ready']}},
@@ -36185,6 +36185,11 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     }catch(e){ return ''; }
   }
   function jiangs(r){ try{ return (r._sanshi.lr.chuan||[]).map(function(c){return c.jiang;}); }catch(e){ return []; } }
+  /* MX262 日常小事（踢球、出门、见朋友……）现实里绝大多数日子都平安：三式的四档是按「各占四分之一左右」切的，直接用会十次里五六次劝人别去。
+     这些题材改成：三家同指逆风才说「不是好日子」；其余的逆风只当提醒，胶着当「可以去」。 */
+  var MX262_EASY={sport:1,outing:1,safety:1,visit:1,event:1,kid:1,friend:1,luck:1};
+  function mx262(t,r,topic){ if(!MX262_EASY[topic]||typeof t!=='number') return t; var hc=r&&r._sanshi&&r._sanshi.hc, a=hc&&hc.agreement, all3=!!(a&&a.level===3&&a.bucket===0); if(t===0) return all3?0:1; if(t===1) return 2; return t; }
+  window.__mx262={EASY:MX262_EASY,map:mx262};
   function tierOf(r){ try{ var lt=zcLeadTier(r, r._cat); return (typeof lt.tier==='number')?lt.tier:r.tier; }catch(e){ return (r&&typeof r.tier==='number')?r.tier:1; } }
   function optionsOf(q){
     var m=(''+q).match(/^(.{1,20}?)还是(.{1,20}?)[?？呢好]*$/); if(m) return [m[1].replace(/^(我|是|选|去|要|该|应该)+/,''), m[2].replace(/^(选|去|要)+/,'')];
@@ -36195,8 +36200,8 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
   /* ---------- 断语生成 ---------- */
   function build(r, q, cls, zh){
     var topic=(cls&&cls.topic)||r._cat, intent=(cls&&cls.intent)||'成否', scope=(cls&&cls.scope)||'day';
-    var T=V[topic]||V[r._cat]; if(!T) return null;
-    var L=zh?T.zh:T.en, t=tierOf(r), col=(window.ZC_TIERC&&ZC_TIERC[t])||'#5a4a8a';
+    try{ window.__mx262cur=null; }catch(e){} var T=V[topic]||V[r._cat]; if(!T) return null;
+    var L=zh?T.zh:T.en, t=mx262(tierOf(r), r, topic), col=(window.ZC_TIERC&&ZC_TIERC[t])||'#5a4a8a';
     var head='', sub='', task=L.d[t]||'', when='';
     var labelTopic=(window.__mx251_LABEL&&window.__mx251_LABEL[topic])? (zh?window.__mx251_LABEL[topic][0]:window.__mx251_LABEL[topic][1]) : L.s;
     var labelInt=(INT[intent]||INT['成否'])[zh?0:1];
@@ -36280,9 +36285,11 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     } else {
       /* 成否 / 该不该 / 属性 兜底 */
       head=L.y[t];
-      if(intent==='该不该'){ head=(zh?['不建议：','先别定：','可以做：','可以做：'][t]:['Not advised: ','Don\'t decide yet: ','Yes, with care: ','Yes: '][t])+head; }
+      if(intent==='该不该'){ head=(MX262_EASY[topic] ? (zh?['不太建议：','可以，留点余地：','可以：','可以：'][t]:['Better not: ','Yes, with some margin: ','Yes: ','Yes: '][t]) : (zh?['不建议：','先别定：','可以做：','可以做：'][t]:['Not advised: ','Don\'t decide yet: ','Yes, with care: ','Yes: '][t]))+head; }
       if(scope==='year'){ var mw2=monthWindow(r,zh); sub=zh? ('这是全年的题：关键月份在 '+(mw2||'本课未显')+'。') : ('This is a year-scale question: the key months are '+(mw2||'not shown on this cast')+'.'); }
+      if(!sub && MX262_EASY[topic] && t<=1){ sub=zh? '这类日常小事绝大多数日子都平安顺当；盘面只是提醒今天留几分余地。' : 'Everyday things like this go fine on most days; the cast is only a nudge to leave some margin.'; }
     }
+    try{ window.__mx262cur={topic:topic, t:t, t0:tierOf(r), zh:!!zh}; }catch(e){}
     return {head:head, sub:sub, task:task, col:col, tier:t, labelTopic:labelTopic, labelInt:labelInt};
   }
 
@@ -36363,7 +36370,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
           var cl=null; try{ cl=window.zcClassify(window._zcQ); }catch(e){}
           var parts={}; try{ (r._sanshi.hc.parts||[]).forEach(function(p){ parts[p.system]=p.tier; }); }catch(e){}
           var key=''; try{ key=zcKey(r); }catch(e){}
-          var ent={t:new Date().toISOString().slice(0,16), q:window._zcQ, cat:r._cat, topic:cl&&cl.topic, intent:cl&&cl.intent, scope:cl&&cl.scope, tier:tierOf(r), parts:parts, key:key};
+          var ent={t:new Date().toISOString().slice(0,16), q:window._zcQ, cat:r._cat, topic:cl&&cl.topic, intent:cl&&cl.intent, scope:cl&&cl.scope, tier:mx262(tierOf(r), r, cl&&cl.topic), tier0:tierOf(r), parts:parts, key:key};
           if(!lg.length || lg[lg.length-1].q!==ent.q || lg[lg.length-1].t!==ent.t){ lg.push(ent); if(lg.length>300) lg=lg.slice(-300); localStorage.setItem('mx251_log', JSON.stringify(lg)); } } }catch(e){}
       [500,1200,2300,3400].forEach(function(t){ setTimeout(function(){ place(window._zcLast||r); },t); });
       return out;
@@ -37415,6 +37422,23 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     return {a:addD(now,1),b:addD(now,30),kind:'default'};
   }
 
+  /* ---------- MX263 专用忌日：杨公十三忌、四离四绝、三娘煞（只收 2025–2050 年；表由独立的黄历库算出后写死在这里） ---------- */
+  var M263_LM='2024123112202501290120250228022025032903202504280420250527052025062506202507250620250823072025092208202510210920251120102025122011202601191220260217012026031902202604170320260517042026061505202607140620260813072026091108202610100920261109102026120911202701081220270206012027030802202704070320270506042027060505202707040620270802072027090108202709300920271029102027112811202712281220280126012028022502202803260320280425042028052405202806230520280722062028082007202809190820281018092028111610202812161120290115122029021301202903150220290414032029051304202906120520290711062029081007202909080820291008092029110610202912051120300104122030020301203003040220300403032030050204203006010520300701062030073007203008290820300927092030102710203011251120301225122031012301203102210220310323032031042203203105210420310620052031071906203108180720310917082031101609203111151020311214112032011312203202110120320312022032041003203205090420320608052032070706203208060720320905082032100409203211031020321203112033010112203301310120330301022033033103203304290420330528052033062706203307260720330825082033092309203310231020331122112033122211203401201220340219012034032002203404190320340518042034061605203407160620340814072034091308203410120920341111102034121111203501091220350208012035031002203504080320350508042035060605203507050620350804072035090208203510010920351031102035113011203512291220360128012036022702203603280320360426042036052605203606240620360723062036082207203609200820361019092036111810203612171120370116122037021501203703170220370416032037051504203706140520370713062037081107203709100820371009092037110710203712071120380105122038020401203803060220380405032038050404203806030520380702062038080107203808300820380929092038102810203811261120381226122039012401203902230220390325032039042304203905230520390622052039072106203908200720390918082039101809203911161020391216112040011412204002120120400313022040041103204005110420400610052040070906204008080720400906082040100609204011051020401204112041010312204102010120410302022041040103204104300420410530052041062806204107280720410827082041092509204110251020411124112041122312204201220120420220022042032202204204200320420519042042061805204207170620420816072042091408204210140920421113102042121211204301111220430210012043031102204304100320430509042043060705204307070620430805072043090308204310030920431102102043120111204312311220440130012044022902204403290320440428042044052705204406250620440725072044082307204409210820441021092044111910204412191120450118122045021701204503190220450417032045051704204506150520450714062045081307204509110820451010092045110910204512081120460107122046020601204603080220460406032046050604204606040520460704062046080207204609010820460930092046102910204611281120461227122047012601204702250220470326032047042504204705250520470623052047072306204708210720470920082047101909204711171020471217112048011512204802140120480314022048041303204805130420480611052048071106204808100720480908082048100809204811061020481205112049010412204902020120490304022049040203204905020420490531052049063006204907300720490828082049092709204910271020491125112049122512205001230120500221022050032303205004210320500521042050061905205007190620500817072050091608205010160920501114102050121411'.match(/.{10}/g).map(function(s){ return [+s.slice(0,8), +s.slice(8)]; });   /* 每个农历月初一：公历日期 + 农历月份 */
+  var M263_LI={}, M263_JUE={}; '2025031920250620202509222025122020260319202606202026092220261221202703202027062020270922202712212028031920280620202809212028122020290319202906202029092220291220203003192030062020300922203012212031032020310620203109222031122120320319203206202032092120321220203303192033062020330922203312202034031920340620203409222034122120350320203506202035092220351221203603192036062020360921203612202037031920370620203709222037122020380319203806202038092220381221203903202039062020390922203912212040031920400620204009212040122020410319204106202041092120411220204203192042062020420922204212212043032020430620204309222043122120440319204406202044092120441220204503192045062020450921204512202046031920460620204609222046122120470320204706202047092220471221204803192048061920480921204812202049031920490620204909212049122020500319205006202050092220501221'.match(/.{8}/g).forEach(function(s){ M263_LI[s]=1; }); '2025020220250504202508062025110620260203202605042026080620261106202702032027050520270807202711062028020320280504202808062028110620290202202905042029080620291106203002032030050420300806203011062031020320310505203108072031110620320203203205042032080620321106203302022033050420330806203311062034020320340504203408062034110620350203203505042035080620351106203602032036050420360806203611062037020220370504203708062037110620380203203805042038080620381106203902032039050420390806203911062040020320400504204008062040110620410202204105042041080620411106204202032042050420420806204211062043020320430504204308062043110620440203204405042044080620441106204502022045050420450806204511062046020320460504204608062046110620470203204705042047080620471106204802032048050420480806204811062049020220490504204908062049110620500202205005042050080620501106'.match(/.{8}/g).forEach(function(s){ M263_JUE[s]=1; });
+  var M263_YG={'1-13':1,'2-11':1,'3-9':1,'4-7':1,'5-5':1,'6-3':1,'7-1':1,'7-29':1,'8-27':1,'9-25':1,'10-23':1,'11-21':1,'12-19':1};
+  var M263_SN={3:1,7:1,13:1,18:1,22:1,27:1};
+  function m263(y,m,d){
+    var key=y*10000+m*100+d, r={yg:false,sn:false,slj:0,lm:0,ld:0};
+    if(M263_LI[''+key]) r.slj='li'; else if(M263_JUE[''+key]) r.slj='jue';
+    if(key<M263_LM[0][0] || key>20501231) return r;
+    var lo=0, hi=M263_LM.length-1; while(lo<hi){ var mid=(lo+hi+1)>>1; if(M263_LM[mid][0]<=key) lo=mid; else hi=mid-1; }
+    var s=M263_LM[lo][0], sy=Math.floor(s/10000), sm=Math.floor(s/100)%100, sd=s%100;
+    r.lm=M263_LM[lo][1]; r.ld=Math.round((Date.UTC(y,m-1,d)-Date.UTC(sy,sm-1,sd))/86400000)+1;
+    if(r.ld<1||r.ld>30) { r.lm=0; r.ld=0; return r; }
+    r.yg=!!M263_YG[r.lm+'-'+r.ld]; r.sn=!!M263_SN[r.ld];
+    return r;
+  }
+
   /* ---------- 一天的底子 ---------- */
   function dayInfo(dt){
     var y=dt.getFullYear(), m=dt.getMonth()+1, d=dt.getDate();
@@ -37423,7 +37447,8 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     var yy=(m<2||(m===2&&d<termDay(y,2)))?y-1:y, yb=((yy-4)%12+12)%12;
     var jc=(db-mb+12)%12, start=((mb-2+12)%6)*2, hd=(db-start+12)%12;
     var guiji=([2,5,8,11].indexOf(mb)>=0)?1:([0,3,6,9].indexOf(mb)>=0)?2:0;   /* 归忌：孟月丑、仲月寅、季月子 */
-    return {dt:dt,y:y,m:m,d:d,ds:ds,db:db,mb:mb,yb:yb,jc:jc,hd:hd,suipo:((yb+6)%12===db),guiji:(db===guiji),chong:(db+6)%12};
+    var X=m263(y,m,d);
+    return {dt:dt,y:y,m:m,d:d,ds:ds,db:db,mb:mb,yb:yb,jc:jc,hd:hd,suipo:((yb+6)%12===db),guiji:(db===guiji),chong:(db+6)%12,yg:X.yg,sn:X.sn,slj:X.slj,lm:X.lm,ld:X.ld};
   }
   function me(){   /* 本人：生肖支、日支、喜忌 */
     try{ if(typeof chart==='undefined'||!chart||!chart.P) return null;
@@ -37440,6 +37465,8 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     if(i.suipo){ sc-=3; bad.push('suipo'); }
     if((act==='move'||act==='travel') && i.guiji){ sc-=4; bad.push('guiji'); }
     var veto = (i.jc===6 && act!=='medical') || i.jc===11;
+    if(act!=='medical'){ if(i.yg){ veto=true; bad.push('yg'); } if(i.slj){ veto=true; bad.push(i.slj==='li'?'sili':'sijue'); } }   /* 杨公忌、四离四绝：大事不用（看病手术不受这条限制） */
+    if(act==='wedding' && i.sn){ veto=true; bad.push('sn'); }                                                                      /* 三娘煞：只忌嫁娶 */
     if(M){
       if(i.chong===M.yb){ veto=true; bad.push('chongSx'); }
       if(i.chong===M.db){ veto=true; bad.push('chongRi'); }
@@ -37462,6 +37489,10 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     if(i.jc===11) a.push(zh?'闭日':'a Close day');
     if(s.bad.indexOf('suipo')>=0) a.push(zh?'岁破':'clashes the year');
     if(s.bad.indexOf('guiji')>=0) a.push(zh?'归忌日，忌入宅远行':'a "return-taboo" day for moving in or long trips');
+    if(s.bad.indexOf('yg')>=0) a.push(zh?'杨公忌日':'a Yang Gong taboo day');
+    if(s.bad.indexOf('sili')>=0) a.push(zh?'四离日（春分、夏至、秋分、冬至的前一天）':'a "Four Departures" day (the eve of an equinox or solstice)');
+    if(s.bad.indexOf('sijue')>=0) a.push(zh?'四绝日（立春、立夏、立秋、立冬的前一天）':'a "Four Extinctions" day (the eve of a season\'s start)');
+    if(s.bad.indexOf('sn')>=0) a.push(zh?'三娘煞，忌嫁娶':'a "Three Ladies" day, avoided for weddings');
     if(!a.length && !HD_GOOD[i.hd] && JC_SC[i.jc]<0) a.push(zh?'建除和黄道都不帮忙':'neither cycle favours it');
     if(s.why.indexOf('xi')>=0 && !s.veto) a.push(zh?'合你的喜用':'matches your helpful elements');
     return a.join(zh?'，':'; ');
@@ -37521,7 +37552,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       +(sub?'<div style="font-size:.84em;margin-top:6px;line-height:1.6;opacity:.9">'+esc(sub)+'</div>':'')
       +body
       +'<div style="font-size:.78em;margin-top:8px;line-height:1.6;opacity:.85">'+esc(note)+'</div>'
-      +'<div style="font-size:.7em;opacity:.5;margin-top:6px">'+(zh?'按传统择日法排：建除十二神、黄道黑道、月破岁破'+(act==='move'||act==='travel'?'、归忌':'')+'。老黄历是习俗参考，不是保证；下面这一课是今天起的，看的是这件事的大势。':'Ranked by the traditional almanac: the twelve day-officers, bright and dark days, month and year breakers. An almanac is custom, not a guarantee; the cast below was made today and reads the overall momentum of the matter.')+'</div></div>';
+      +'<div style="font-size:.7em;opacity:.5;margin-top:6px">'+(zh?'按传统择日法排：建除十二神、黄道黑道、月破岁破'+(act==='move'||act==='travel'?'、归忌':'')+(act==='medical'?'':'、杨公十三忌、四离四绝')+(act==='wedding'?'、三娘煞':'')+'。老黄历是习俗参考，不是保证；下面这一课是今天起的，看的是这件事的大势。':'Ranked by the traditional almanac: the twelve day-officers, bright and dark days, month and year breakers'+(act==='medical'?'':', the Yang Gong taboo days, the eves of the solstices, equinoxes and season starts')+(act==='wedding'?', the Three Ladies days':'')+'. An almanac is custom, not a guarantee; the cast below was made today and reads the overall momentum of the matter.')+'</div></div>';
     return {html:h, head:head, act:act, period:p, good:(rows||[]).filter(function(r){return r.g>=3;}).length};
   }
   window.__mx261Build=build; window.__mx261isZeri=isZeri; window.__mx261period=period; window.__mx261dayInfo=dayInfo;
@@ -37579,5 +37610,44 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
 })();
 </script>
 
+
+<script>
+/* MX262b 日常小事：答案卡下面的「逆风局／胶着局」读的是今天整体气势，不是对这件小事的禁令。
+   题材属于日常小事、而且盘面读数偏紧时：① 在答案下面加一句口径说明；② 把「宜守宜缓」这类像禁令的句子换成中性的说法。只动文字，不动任何引擎和判分。 */
+(function(){
+  if(window.__mx262b) return; window.__mx262b=true;
+  var SW=[
+    ['倾向不利，宜守宜缓，把节奏放慢','今天整体气势偏紧；日常小事照常，留点余地'],
+    ['倾向不利，宜守宜缓','今天整体气势偏紧；日常小事照常，留点余地'],
+    ['变数大，条件未齐，再观察一步','今天变数多一些；日常小事照常'],
+    ['变数大，再观察一步','今天变数多一些；日常小事照常'],
+    ['合参偏逆：三家合算，此事今日阻力大于助力——宜守宜缓，把动作放到更好的窗口。','合参偏紧：三家合算，今天整体阻力大于助力——大事放缓；这类日常小事照常，留点余地就好。'],
+    ['合参胶着：三家合算，条件未齐、变数为主——先观察一步，再定去留。','合参胶着：三家合算，今天变数多一些——大事多看一步；这类日常小事照常。'],
+    ['The current runs against you — hold, slow down, protect what you have','A tight day overall — everyday things go ahead, with some margin'],
+    ['the current runs against you','a tight day overall — everyday things go ahead, with margin'],
+    ['Mixed signals — the pieces have not settled, watch one more beat','More variables today — everyday things go ahead'],
+    ['mixed signals — watch one more beat','more variables today — everyday things go ahead'],
+    ['Synthesis: headwinds — resistance outweighs help today. Hold, and wait for a better window.','Synthesis: a tight day overall — slow the big moves; everyday things like this go ahead, with some margin.'],
+    ['Synthesis: unsettled — the pieces have not aligned. Watch one more beat before committing.','Synthesis: more variables today — look twice on big moves; everyday things like this go ahead.']
+  ];
+  var busy=false;
+  function soften(){
+    if(busy) return; var out=document.getElementById('zcOut'), top=document.getElementById('mx251'); if(!out||!top) return;
+    var cur=window.__mx262cur, E=window.__mx262&&window.__mx262.EASY; if(!cur||!E||!E[cur.topic]||!(cur.t0<=1)) return;
+    busy=true;
+    try{
+      var w=document.createTreeWalker(out, NodeFilter.SHOW_TEXT, null), n, list=[]; while((n=w.nextNode())) list.push(n);
+      list.forEach(function(tn){ var s=tn.nodeValue, s2=s; for(var i=0;i<SW.length;i++){ if(s2.indexOf(SW[i][0])>=0) s2=s2.split(SW[i][0]).join(SW[i][1]); } if(s2!==s) tn.nodeValue=s2; });
+      if(!document.getElementById('mx262note')){ var d=document.createElement('div'); d.id='mx262note'; d.style.cssText='margin:8px 0 10px;padding:9px 12px;border-radius:10px;background:rgba(122,154,60,.12);border:1px solid rgba(122,154,60,.35);font-size:.84em;line-height:1.6';
+        d.textContent=cur.zh? '说明：下面的「逆风局／胶着局」读的是今天整体的气势，口径偏保守。踢球、出门这类日常小事不按它一票否决——以最上面这句话为准。' : 'Note: the "Headwind / Crosswind" labels below read the day\'s overall momentum and lean cautious. For everyday things like this they are not a veto — go by the line at the top.';
+        top.parentNode.insertBefore(d, top.nextSibling); }
+    }catch(e){}
+    busy=false;
+  }
+  function boot(){ var out=document.getElementById('zcOut'); if(!out){ setTimeout(boot, 800); return; } try{ new MutationObserver(function(){ setTimeout(soften, 30); }).observe(out, {childList:true, subtree:true}); }catch(e){} soften(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.__mx262soften=soften;
+})();
+</script>
 </body>
 </html>
