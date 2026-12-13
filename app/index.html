@@ -31568,7 +31568,7 @@ body.mx203on{padding-bottom:72px !important}
     assign();
     mePanel.style.display='none';
     hintPanel.style.display='none';
-    if(pf) pf.style.display=(active==='today' && !generated())?'':'none';
+    if(pf) pf.style.display=(active==='today' && (!generated() || window.__mx264prof))?'':'none';
 
     if(active==='me'){
       s1.style.display='none'; if(s2) s2.style.display='none'; s3.style.display='none';
@@ -31696,6 +31696,7 @@ body.mx203on{padding-bottom:72px !important}
     g('mx203hintB').onclick=function(){ go('today'); };
     g('mx203rLang').onclick=function(){ try{ toggleLang(); }catch(e){} setTimeout(labels,60); };
     g('mx203rProf').onclick=function(){
+      window.__mx264prof=true;
       go('today');
       setTimeout(function(){ var p=g('mx198'); if(p){ p.style.display=''; p.scrollIntoView({block:'start'}); } },80);
     };
@@ -37649,5 +37650,9 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
   window.__mx262soften=soften;
 })();
 </script>
+<script>/* __mx264 (2026-12-13 网页版)：「账号（可选）」那张卡挪到正题后面，免得一进来以为要先注册；从「我的」里点「账号（可选）」时能稳定看到它。卡片本身没动。 */
+(function(){function mv(){try{var p=document.getElementById('mx198'),s3=document.getElementById('step3');if(p&&s3&&s3.parentNode&&s3.nextSibling!==p){s3.parentNode.insertBefore(p,s3.nextSibling);}}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mv);else mv();
+document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('[id^="mx203t_"]'):null;if(t)window.__mx264prof=false;var r=e.target&&e.target.closest?e.target.closest('#mx203rProf'):null;if(r){[450,1100].forEach(function(ms){setTimeout(function(){try{var p=document.getElementById('mx198');if(p&&window.__mx264prof){p.style.display='';p.scrollIntoView({block:'start'});}}catch(_){}} ,ms);});}}catch(_){}} ,true);})();</script>
 </body>
 </html>
