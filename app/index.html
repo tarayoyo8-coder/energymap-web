@@ -37650,6 +37650,20 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
   window.__mx262soften=soften;
 })();
 </script>
+<style id="mx265look">
+/* === __mx265 (2026-12-13 网页版)：中文暖色主题下的可读性 ===
+   MX199 那批「提亮」是给黑绿底配的浅绿字，却不分主题地盖到了暖色主题上：手机上整页变成近黑底（深棕标题看不清），
+   白卡片上的标签、说明、小标题变成浅绿字（也看不清）。这里只在暖色主题里把它们还原成 MX212 的暖棕色系。
+   英文黑绿终端主题、中文暗色（☾）都不受影响。只改颜色，不动字号和布局。 */
+html:not([data-tdq="term"]) body:not(.zc-dark){ background:var(--bg,#FCF5EA); }
+html:not([data-tdq="term"]) body:not(.zc-dark) .sec-t, html:not([data-tdq="term"]) body:not(.zc-dark) .note, html:not([data-tdq="term"]) body:not(.zc-dark) p.note, html:not([data-tdq="term"]) body:not(.zc-dark) .fl, html:not([data-tdq="term"]) body:not(.zc-dark) label.f, html:not([data-tdq="term"]) body:not(.zc-dark) .vd, html:not([data-tdq="term"]) body:not(.zc-dark) .mx194lab{ color:#7f715d !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) [style*="#6a61"], html:not([data-tdq="term"]) body:not(.zc-dark) [style*="#6A61"]{ color:#6a6157 !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) [style*="#8a81"], html:not([data-tdq="term"]) body:not(.zc-dark) [style*="#8A81"]{ color:#7f715d !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) #mx203meTitle, html:not([data-tdq="term"]) body:not(.zc-dark) #mx203hintT{ color:var(--ink,#463B2E) !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) #mx203meSub, html:not([data-tdq="term"]) body:not(.zc-dark) #mx203hintD{ color:#7f715d !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) #mx197priv > summary{ color:#8a5a2b !important; }
+html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 label, html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 .fl, html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 .note{ color:#a8cfb8 !important; }
+</style>
 <script>/* __mx264 (2026-12-13 网页版)：「账号（可选）」那张卡挪到正题后面，免得一进来以为要先注册；从「我的」里点「账号（可选）」时能稳定看到它。卡片本身没动。 */
 (function(){function mv(){try{var p=document.getElementById('mx198'),s3=document.getElementById('step3');if(p&&s3&&s3.parentNode&&s3.nextSibling!==p){s3.parentNode.insertBefore(p,s3.nextSibling);}}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mv);else mv();
