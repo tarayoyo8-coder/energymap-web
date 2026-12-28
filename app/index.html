@@ -38130,6 +38130,13 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   function hurt(y,v){ return ch(y,v)?['冲','strikes']:chuan(y,v)?['穿','wears through']:null; }
 
   /* ── 一年的灾与喜 ── */
+  /* MX271：大运地支和月令一样掌权。运支就是体字（2），或和体同一个三合局、同一方（1），并且不冲、不穿、不克体，也不和克体的那一边成党：这步运护体，流年再凶也只是有象、事轻。六合不算（可能是合绊）。 */
+  function hui3(v){ return Math.floor(m12(v-2)/3); }   /* 0 寅卯辰 1 巳午未 2 申酉戌 3 亥子丑 */
+  function proOf(b,D){ try{ if(!D) return 0; var o=ty(b).bo; if(!o) return 0; var d=D[1],c=SE[BMAIN[d]];
+      if(ch(d,o.v)||chuan(d,o.v)||(c+2)%5===o.e) return 0;
+      var same=d===o.v; if(!same&&grp3(d)!==grp3(o.v)&&hui3(d)!==hui3(o.v)) return 0;
+      if(foe(b,o).some(function(t){ return t.v===d||grp3(t.v)===grp3(d)||hui3(t.v)===hui3(d)||he(t.v,d); })) return 0;
+      return same?2:1; }catch(e){ return 0; } }
   function yearCalc(b,y){
     var ln=ysb(y),ls=ln[0],lb=ln[1],lk=luckOf(b,y),D=lk?[S.indexOf(lk.gz[0]),B.indexOf(lk.gz[1])]:null,age=y-b.by;
     var P=b.P,ds=b.ds,db=P[2][1],raw={},R=[],G=[]; ORDER.forEach(function(k){raw[k]=0;});
@@ -38279,11 +38286,13 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     if(age<18||kidNow(b)){ R=R.filter(function(r){return !(r.c.length===1&&r.c[0]==='love');}); G=G.filter(function(r){return !/婚|夫妻|日主/.test(r.q);}); R.forEach(function(r){ r.c=r.c.filter(function(c){return c!=='love';}); if(/夫妻宫|枕边人/.test(r.q)){ r.q=/天克/.test(r.q)?'天克地冲日柱，自己要动一动':'岁动日支，心情和家里起变化'; r.qe=/Heaven/.test(r.qe)?'Heaven and earth both strike your day pillar: you go through a shift':'The year stirs your day branch: moods and home change'; } }); }
     if(age<18||kidNow(b)){ R=R.filter(function(r){return !KIDRE.test(r.q+r.w+r.qe+r.we);}); G=G.filter(function(r){return !KIDRE.test(r.q+r.w+r.qe+r.we);}); }
     if(age<18){ raw.law*=.2; raw.money*=.3; raw.job*=.6; } if(age<18||kidNow(b)) raw.love=0; if(age<6) raw.job=0; if(age>=75) raw.job=0;
-    var f=1-.12*fy-.14*fd,lv={}; ORDER.forEach(function(k){ lv[k]=lev(raw[k]*(k==='ill'?.75*Math.max(1,f):f)); });
-    var v=ORDER.map(function(k){return raw[k]*(k==='ill'?Math.max(1,f):f);}).sort(function(p,q){return q-p;}),tot=v[0]+.45*v[1]+.25*v[2]+.12*(v[3]+v[4]);
+    var pr=proOf(b,D),pm=pr===2?.5:pr===1?.65:1;
+    if(pr&&(R.length||bh.p>0)) good(.5,'大运护体，这一年有象、事轻','The decade shields your body: signs may show, but events stay light','大运'+DZ+'的'+B[D[1]]+(pr===2?'就是你的体字':'和你的体'+B[K.bo.v]+'同局同方')+'。大运地支和月令一样掌权，流年冲克过来，多半只是有个象，事情不重','the decade branch '+B[D[1]]+(pr===2?' is your body word itself':' stands on the same side as your body word '+B[K.bo.v])+'. A decade branch carries as much weight as the month branch, so a harsh year mostly shows as a sign and not as a heavy event');
+    var f=1-.12*fy-.14*fd,lv={}; ORDER.forEach(function(k){ lv[k]=lev(raw[k]*(k==='ill'?.75*Math.max(1,f):f)*pm); });
+    var v=ORDER.map(function(k){return raw[k]*(k==='ill'?Math.max(1,f):f)*pm;}).sort(function(p,q){return q-p;}),tot=v[0]+.45*v[1]+.25*v[2]+.12*(v[3]+v[4]);
     var gp=G.reduce(function(s,k){return s+k.p;},0);
     var rk=cut(tot,RC); ORDER.forEach(function(k){ lv[k]=Math.min(lv[k],rk+(k==='ill'?3:1),10); });
-    return {y:y,ls:ls,lb:lb,gz:GZ,age:age,lk:lk,bo:bh.p>=1.5?K.bo:null,fy:fy,fd:fd,g:g,gb:gz,lv:lv,R:R.sort(function(p,q){return q.p-p.p;}),G:G.sort(function(p,q){return q.p-p.p;}),tot:tot,risk:rk,gp:gp,luck:cut(gp*(1+.08*fd),GC)};
+    return {y:y,ls:ls,lb:lb,gz:GZ,age:age,lk:lk,pro:pr,bo:bh.p>=1.5?K.bo:null,fy:fy,fd:fd,g:g,gb:gz,lv:lv,R:R.sort(function(p,q){return q.p-p.p;}),G:G.sort(function(p,q){return q.p-p.p;}),tot:tot,risk:rk,gp:gp,luck:cut(gp*(1+.08*fd),GC)};
   }
   var CC=[.01,.9,1.8,2.7,3.6,4.6,5.7,6.9,8.4], RC=/*RC*/[2.39, 3.85, 5.22, 6.58, 8.16, 10.11, 12.59, 15.49, 19.82]/*RC*/, GC=[0.9, 1.9, 2.9, 3.9, 5.5, 7, 9, 11, 14];
   function cut(v,t){ var n=1; t.forEach(function(c){ if(v>=c) n++; }); return n; }
@@ -38343,7 +38352,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   function yearHTML(b,d){
     var z=zh(),t=top(d),h='<div class="g7th">'+(d.age<14?kidTheme():theme(d))+'</div>';
     if(t.length){ h+='<h5>'+L('这一年要防什么','What to guard against')+'</h5>'+t.map(function(k){ var n=d.lv[k],c=cat(k,d);
-      return '<div class="g7c"><div class="g7ch"><b>'+c[z?'z':'e']+'</b><span class="g7bar"><i style="width:'+n*10+'%;background:'+col(n)+'"></i></span><em style="color:'+col(n)+'">'+n+'/10</em></div><p>'+c.m[z?0:1]+(k==='ill'?L('重点看：','Mainly: ')+organTxt(b,d)+L('。','.')+months(d):'')+'</p><p class="g7f"><b>'+L('怎么防：','Do this: ')+'</b>'+c.f[z?0:1]+'</p>'+planned(b,d,k)+'</div>'; }).join(''); }
+      return '<div class="g7c"><div class="g7ch"><b>'+c[z?'z':'e']+'</b><span class="g7bar"><i style="width:'+n*10+'%;background:'+col(n)+'"></i></span><em style="color:'+col(n)+'">'+n+'/10</em></div><p>'+c.m[z?0:1]+(k==='ill'?L('重点看：','Mainly: ')+organTxt(b,d)+L('。','.')+months(d):'')+((k==='blood'||k==='road')?L('容易伤到：','Most exposed: ')+injTxt(b,d)+L('。','.'):'')+'</p><p class="g7f"><b>'+L('怎么防：','Do this: ')+'</b>'+c.f[z?0:1]+'</p>'+planned(b,d,k)+'</div>'; }).join(''); }
     else h+='<p class="g7f">'+L('没有哪一类灾特别突出，照常过日子就好。','No single kind of trouble stands out. Live normally.')+'</p>';
     if(d.R.length) h+='<h5>'+L('断语和依据','The sayings and why')+'</h5>'+d.R.map(function(r){ return '<div class="g7r bad"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。应在：','. Shows up as: ')+r.c.filter(function(k){return d.lv[k]>1;}).map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', '))+'</p></div>'; }).join('');
     h+='<h5>'+L('春夏秋冬，哪一段要小心','Season by season')+'</h5><div class="g7sea">'+seasons(b,d.lb).map(function(p,i){ var a=CG[p[0]],c=CG[p[1]],n=a[2]+c[2],q=n<=-3?['小心','careful','#c0392b','#fbe3df']:n<0?['留神','watch','#a8720c','#fbefd2']:n===0?['平','even','#5d5142','#ece5da']:['顺','good','#2f7d49','#e3f1e4'];
@@ -38488,6 +38497,12 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   function orgEls(b,d){ var a=[],add=function(e){ if(a.indexOf(e)<0) a.push(e); }; if(d.bo) add(d.bo.e);
     b.br.forEach(function(v){ if(ch(d.lb,v)||chuan(d.lb,v)){ add(SE[BMAIN[v]]); add(SE[BMAIN[d.lb]]); } });
     if(!a.length) add((SE[d.ls]+2)%5); return a.slice(0,3); }
+  /* MX272：外伤、车祸容易伤到哪里。先看流年冲、穿到哪一柱（年头面、月肩胸手臂、日腰腹、时腿脚），再看被动到的那个字的五行。通行的传统对应，不是断定。 */
+  var INJ=[['手脚、筋和韧带','hands, feet, tendons and ligaments'],['眼睛、头面，另防烫伤','eyes, head and face, and burns'],['腹部、皮肉','abdomen and soft tissue'],['骨头、关节、牙齿','bones, joints and teeth'],['腰、耳朵、小腿和脚踝','lower back, ears, shins and ankles']];
+  var INJP=[['头面','head and face'],['肩、胸、手臂','shoulders, chest and arms'],['腰腹','waist and abdomen'],['腿脚','legs and feet']];
+  function injTxt(b,d){ try{ var z=zh(),ps=[],es=[]; b.br.forEach(function(v,i){ if(ch(d.lb,v)||chuan(d.lb,v)){ if(ps.indexOf(i)<0) ps.push(i); var e=SE[BMAIN[v]]; if(es.indexOf(e)<0) es.push(e); } });
+      if(!es.length) es.push(d.bo?d.bo.e:(SE[d.ls]+2)%5);
+      return ps.slice(0,2).map(function(i){return INJP[i][z?0:1]+L('（流年动到'+PZ[i]+'）',' (the year hits your '+PE[i]+')');}).concat(es.slice(0,2).map(function(e){return INJ[e][z?0:1];})).join(z?'；':'; '); }catch(e){ return ''; } }
   function organTxt(b,d){ return orgEls(b,d).map(function(e){return ORGAN[e][zh()?0:1];}).join(zh()?'；':'; '); }
   /* MX270：流月——这一年十二个月，折叠着放。按喜忌、和「体」的关系、和流年的关系分四档；今年体受伤时，应期的月份至少算「留神」。 */
   /* MX270：手术、见血的象也可能应在本来就要做的事上（剖腹产、已计划的小手术、医美）。只对成年人显示；不劝人为了避灾去动刀。 */
@@ -38513,13 +38528,18 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       var gd=!!o&&(gb===o.v||grp3(gb)===grp3(o.v)||he(gb,o.v)),hC=!!o&&!gd&&ch(gb,o.v),hX=!!o&&!gd&&chuan(gb,o.v),hK=!!o&&!gd&&(c+2)%5===o.e,jj=vs>0&&(c+2)%5===a;
       var p='<p>'+L('运干'+S[gs]+'（'+SS[godIdx(b.ds,gs)]+'）是'+W(vs)+'，运支'+B[gb]+'（'+SS[godIdx(b.ds,BMAIN[gb])]+'）是'+W(vb)+'。大运以地支为重。','Stem '+S[gs]+' ('+SSE[godIdx(b.ds,gs)]+') is '+W(vs)+'; branch '+B[gb]+' ('+SSE[godIdx(b.ds,BMAIN[gb])]+') is '+W(vb)+'. The branch counts for more.');
       if(hC||hX||hK) p+=L('运支'+B[gb]+(hC?'冲':hX?'穿':'克')+'你的体（'+B[o.v]+'），这十年身体是头一件事。',' The branch '+(hC?'clashes with':hX?'harms':'controls')+' your body word '+B[o.v]+': health comes first this decade.');
+      var pr0=proOf(b,[gs,gb]);
+      if(pr0) p+=L('运支'+B[gb]+(pr0===2?'就是你的体字':'和你的体（'+B[o.v]+'）同局同方')+'，这步运护着体。大运地支和月令一样掌权，所以这十年里的凶年多半有象、事轻。',' The branch '+(pr0===2?'is your body word itself':'stands on the same side as your body word '+B[o.v])+', so this decade shields it. A decade branch carries as much weight as the month branch: harsh years here mostly show as signs and stay light.');
       else if(gd&&gb!==o.v) p+=L('运支'+B[gb]+'和你的体（'+B[o.v]+'）同局相合，护着它。',' The branch sides with your body word '+B[o.v]+' and shields it.');
       if(jj) p+=L('运干的'+S[gs]+'被脚下的'+B[gb]+'克住（截脚），看得见的好处要打折。',' The stem is undercut by its own branch, so the visible gains are discounted.');
+      /* MX272：假从的盘走到给日主送根、送印的运，会从“从”转回“身弱”（Tara 的实例）。只加说明，不改分数。 */
+      var turn=false; try{ var me=SE[b.ds],de=[0,1,3,4][hui3(gb)]; turn=!!b.x&&b.x.follow==='jiacong'&&(c===me||c===(me+4)%5||de===me||de===(me+4)%5); }catch(e){}
       p+=L('合起来看：',' Taken together: ')+'<b>'+(lab>0?L('顺风','tailwind'):lab<0?L('逆风','headwind'):L('有得有失','mixed'))+'</b>'+L('。','.')+'</p>';
       var bad=ys.filter(function(d){return d.risk>=6;}).sort(function(p1,q1){return q1.tot-p1.tot;}).slice(0,4).sort(function(p1,q1){return p1.y-q1.y;});
       var good=ys.filter(function(d){return d.luck>=7&&d.risk<=5;}).sort(function(p1,q1){return q1.gp-p1.gp;}).slice(0,3).sort(function(p1,q1){return p1.y-q1.y;});
+      if(turn) p+='<p><b>'+L('这步运，格局会转。','In this decade the pattern turns.')+'</b>'+L('你的盘是假从：日主很弱，跟着旺的一方走。这步运给日主送来了根，盘会从“从”转回“身弱”。老说法把这种运看得很重，上面的分数也是按重的算的。但它也可以是换一种活法的十年：从前靠自己冲在前面、当家求财的，这时候退一步，靠家人'+(kidNow(b)?'':'、伴侣')+'和单位，安静守着过，反而安稳。搬到另一个城市或国家，也常常是这个转折的一部分。',' Your chart is a “follow” chart that is not fully pure: the day master is weak and goes along with the dominant side. This decade hands the day master a root, so the chart turns back into an ordinary weak one. Tradition treats such a decade as heavy, and the scores above are counted that way. It can also be a decade of living differently: someone who used to lead and chase gains steps back, leans on family'+(kidNow(b)?'':', a partner')+' and an institution, and lives quietly, which tends to be steadier. A move to another city or country is often part of that turn.')+'</p>';
       var h='<h5>'+L('这步运的批注','Notes on this decade')+'</h5>'+p;
-      if(bad.length) h+='<p><b>'+L('最要当心的年份','Years needing the most care')+'</b></p><ul class="g7ul">'+bad.map(function(d){ var t=top(d)[0],r=d.R[0]; var tt=top(d).filter(function(k){return d.lv[k]>=5;}).slice(0,3); if(!tt.length&&t) tt=[t]; var body=d.lv.ill>=5||d.lv.blood>=5||d.lv.road>=5||d.lv.fire>=5; return '<li><b>'+d.y+' '+d.gz+L('（',' (')+d.age+L('岁）',' yrs) ')+L('险 ','risk ')+d.risk+'</b>'+(tt.length?L('：',': ')+tt.map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', ')):'')+(!lock&&body?L('。身体看：','. Body: ')+organTxt(b,d):'')+(!lock&&!b.male&&!kidNow(b)&&d.age>=18&&d.age<=55&&d.lv.ill>=5?L('。女命的手术之象，也可能应在'+(d.age>=20&&d.age<=48?'剖腹产或':'')+'医美这类手术上','. For a woman the surgery sign can also land on '+(d.age>=20&&d.age<=48?'a C-section or ':'')+'a cosmetic procedure'):'')+(!lock&&r?L('。依据：','. Why: ')+(z?r.q+'（'+r.w+'）':r.qe+' ('+r.we+')'):'')+'</li>'; }).join('')+'</ul>';
+      if(bad.length) h+='<p><b>'+L('最要当心的年份','Years needing the most care')+'</b></p><ul class="g7ul">'+bad.map(function(d){ var t=top(d)[0],r=d.R[0]; var tt=top(d).filter(function(k){return d.lv[k]>=5;}).slice(0,3); if(!tt.length&&t) tt=[t]; var body=d.lv.ill>=5||d.lv.blood>=5||d.lv.road>=5||d.lv.fire>=5; return '<li><b>'+d.y+' '+d.gz+L('（',' (')+d.age+L('岁）',' yrs) ')+L('险 ','risk ')+d.risk+'</b>'+(tt.length?L('：',': ')+tt.map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', ')):'')+(!lock&&body?L('。身体看：','. Body: ')+organTxt(b,d):'')+(!lock&&(d.lv.blood>=5||d.lv.road>=5)?L('。外伤容易伤到：','. Injuries most likely to: ')+injTxt(b,d):'')+(!lock&&!b.male&&!kidNow(b)&&d.age>=18&&d.age<=55&&d.lv.ill>=5?L('。女命的手术之象，也可能应在'+(d.age>=20&&d.age<=48?'剖腹产或':'')+'医美这类手术上','. For a woman the surgery sign can also land on '+(d.age>=20&&d.age<=48?'a C-section or ':'')+'a cosmetic procedure'):'')+(!lock&&r?L('。依据：','. Why: ')+(z?r.q+'（'+r.w+'）':r.qe+' ('+r.we+')'):'')+'</li>'; }).join('')+'</ul>';
       else h+='<p>'+L('这十年没有特别重的年份。','No year in this decade stands out as heavy.')+'</p>';
       if(good.length) h+='<p><b>'+L('比较顺的年份','Easier years')+'</b>'+L('：',': ')+good.map(function(d){return d.y+' '+d.gz;}).join(L('、',', '))+L('。','.')+'</p>';
       var sum={}; ys.forEach(function(d){ ORDER.forEach(function(k){ if(d.lv[k]>=5) sum[k]=(sum[k]||0)+d.lv[k]; }); });
@@ -38609,7 +38629,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   /* MX269：别的版块第一次取喜忌时，就先把上面的改写做完（否则它们会先按旧喜忌画一遍） */
   try{ if(typeof xiJiCalc==='function'&&!xiJiCalc.__mx269){ var xj0=xiJiCalc,xjw=function(){ var x=xj0.apply(this,arguments); if(x&&!x.__ov&&!xjw.busy&&typeof chart!=='undefined'&&chart&&chart.meta){ xjw.busy=1; try{ base(); }catch(e){} xjw.busy=0; } return x; }; xjw.__mx269=1; window.xiJiCalc=xjw; } }catch(e){}
   function boot(){ var s=document.createElement('style'); s.id='mx267css'; s.textContent=CSS; document.head.appendChild(s); mount(); names(); setInterval(function(){ mount(); names(); },700); }
-  window.__mx267api={fs:function(){var b=base();return {gua:fsGua(b),t:FS_T[fsGua(b)]};},dfav:function(s0,b0){return dfav(base(),[s0,b0]);},seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
+  window.__mx267api={pro:function(s0,b0){return proOf(base(),[s0,b0]);},fs:function(){var b=base();return {gua:fsGua(b),t:FS_T[fsGua(b)]};},dfav:function(s0,b0){return dfav(base(),[s0,b0]);},seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
