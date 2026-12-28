@@ -35964,7 +35964,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       en:{s:'the money owed',y:['That money won\'t come back today — they can\'t or won\'t; don\'t press yet.','That money is stuck — they\'re stalling; part of it may return.','Most of that money comes back — press in writing, don\'t burn the bridge.','That money is recoverable — ask today, firmly.'],d:['Don\'t press today; secure the evidence','Send one formal written reminder','Set a clear repayment date','Ask in person, today']}},
     recover:{zh:{s:'病情',y:['今日不见缓，反有加重之象：别硬扛，该看医生就看。','今日持平：没明显好转，观察一天，别加东西。','今日开始缓，不是一下子好：顺着它，别折腾。','今日明显转好：把握住，多睡少耗。'],d:['今天就去看医生','观察一天，记下症状变化','休息，热敷或按医嘱','趁好转把睡眠补足']},
       en:{s:'the recovery',y:['No relief today, if anything worse — don\'t tough it out; see a doctor.','Flat today — no clear improvement; watch for a day, add nothing new.','It starts to ease today, not all at once — go with it, don\'t fuss.','A clear turn for the better today — hold it: more sleep, less strain.'],d:['See a doctor today','Watch for a day; note the changes','Rest; warmth or as prescribed','Catch up on sleep while it turns']}},
-    sport:{zh:{s:'去运动',y:['今天身体偏紧，不是运动的好日子：真要去就少动一会儿、别拼抢。','今天可以去，状态一般：热身做足，别硬拼。','今天可以去：中等强度，留三分力。','今天适合运动：状态在线，放开踢。'],d:['只踢半场，或者改成慢跑散步','热身十分钟再上场','中等强度，别逞强','放开踢，注意护具']},
+    sport:{zh:{s:'去运动',y:['今天身体偏紧，不是运动的好日子：真要去就少动一会儿、别拼抢。','今天可以去，状态一般：热身做足，别硬拼。','今天可以去：中等强度，留三分力。','今天适合运动：状态在线，放开练。'],d:['只踢半场，或者改成慢跑散步','热身十分钟再上场','中等强度，别逞强','放开练，先热身']},
       en:{s:'the game',y:['Your body reads tight today — not the best day for it. If you go, keep it short and skip the hard tackles.','You can go today; form is average — warm up fully and don\'t force it.','You can play today — moderate effort, keep a third in reserve.','A good day to play — you\'re in form; go for it.'],d:['Play a half, or swap it for an easy jog','Warm up ten minutes before you start','Moderate effort, no heroics','Go all out; wear your protection']}},
     babysex:{zh:{s:'胎儿男女',y:['','','',''],d:['','','','']},en:{s:'the baby\'s sex',y:['','','',''],d:['','','','']}},
     birth:{zh:{s:'顺产',y:['顺产今日看偏难：多做准备，听医生的，别执着一种方式。','顺产五五开：条件在变，医生说什么就什么。','顺产有望：体力要留够，多走动。','顺产之象：条件顺，安心待产。'],d:['听医生的，别执着','把待产包和方案都备两套','每天走动，练呼吸','安心，准备好了']},
@@ -37346,9 +37346,9 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
   var PICKW=/好日子|日子好|几号|哪号|good (day|date)|lucky (day|date)/i;                 /* 弱信号：要同时说了办什么事才算 */
   var FAV=/好|合适|适合|宜|吉|顺|办|best|good|auspicious|lucky|right/i;
   var THIRD=/^(他|她|他们|她们|对方|老公|老婆|男友|女友|男朋友|女朋友|孩子|儿子|女儿|爸|妈)|\b(he|she|they|him|her)\b/i;
-  var GOODQ=/好不好|好吗|行不行|行吗|可以吗|可不可以|能不能|合适|适合|适不适合|宜不宜|吉利|吉不吉|顺不顺|好$|is it (good|ok|okay|fine|lucky|auspicious)|a good (day|time|date)|good to|ok to|okay to|should (i|we)/i;
+  var GOODQ=/好不好|好吗|行不行|行吗|可以吗|可不可以|能不能|合适|适合|适不适合|宜不宜|吉利|吉不吉|顺不顺|好$|可以.{0,8}吗|能.{0,8}吗|适合.{0,8}吗|顺利|顺吗|can (i|we) |will .{0,50}(go|be) (well|smooth|smoothly|ok|okay|fine)|go smoothly|is it (good|ok|okay|fine|lucky|auspicious)|a good (day|time|date)|good to|ok to|okay to|should (i|we)/i;
   var WHEN=/什么时候|何时|几时|when (should|can|is|do|shall)/i;
-  var PERIOD=/下个?月|下下个?月|这个?月|本月|下周|下星期|下礼拜|这周|本周|这星期|周末|月底|月初|上旬|中旬|下旬|明天|后天|大后天|\d{1,2}\s*月|[一二三四五六七八九十]{1,3}月|\d{1,2}\s*[号日]|\d{1,2}[\/\.]\d{1,2}|next (month|week|weekend)|this (month|week|weekend)|tomorrow|in (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|\d{1,2}(st|nd|rd|th)|within \d+ days|\d+\s*天内|半个月内|两周内/i;
+  var PERIOD=/next (mon|tues|wednes|thurs|fri|satur|sun)day|下个?月|下下个?月|这个?月|本月|下周|下星期|下礼拜|这周|本周|这星期|周末|月底|月初|上旬|中旬|下旬|明天|后天|大后天|\d{1,2}\s*月|[一二三四五六七八九十]{1,3}月|\d{1,2}\s*[号日]|\d{1,2}[\/\.]\d{1,2}|next (month|week|weekend)|this (month|week|weekend)|tomorrow|in (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}|\d{1,2}(st|nd|rd|th)|within \d+ days|\d+\s*天内|半个月内|两周内/i;
   function isZeri(t){
     var a=actOf(t)[0], strong=PICK.test(t), weak=PICKW.test(t);
     if(THIRD.test(t) && !FAV.test(t)) return false;                 /* 「他哪天回来」是问应期，不是挑日子 */
@@ -37380,7 +37380,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
     x=t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*[号日]?\s*(?:到|至|-|~|—)\s*(?:(\d{1,2})\s*月)?\s*(\d{1,2})\s*[号日]/);
     if(x){ var a1=fut(+x[1],+x[2]); var b1=new Date(a1.getFullYear(),(x[3]?+x[3]:+x[1])-1,+x[4]); if(b1<a1) b1=a1; return {a:a1,b:b1,kind:'range'}; }
     /* 具体某一天 */
-    if(/大后天/.test(t)) return one(addD(now,3));
+    /* MX270：下周三 / next Wednesday 这种说法，按下一周的那一天算 */ x=t.match(/下(?:个)?(?:周|星期|礼拜)([一二三四五六日天])/); if(x){ var wd0='日一二三四五六'.indexOf(x[1]==='天'?'日':x[1]); return one(addD(addD(now,7-((now.getDay()+6)%7)),(wd0+6)%7)); } x=t.match(/next (sun|mon|tues|wednes|thurs|fri|satur)day/i); if(x){ var wd1=['sun','mon','tues','wednes','thurs','fri','satur'].indexOf(x[1].toLowerCase()); return one(addD(addD(now,7-((now.getDay()+6)%7)),(wd1+6)%7)); } if(/大后天/.test(t)) return one(addD(now,3));
     if(/后天|day after tomorrow/i.test(t)) return one(addD(now,2));
     if(/明天|明日|tomorrow/i.test(t)) return one(addD(now,1));
     x=t.match(/(明年)?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[号日]?/);
@@ -37894,8 +37894,67 @@ html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 label, html:not([data-tdq=
 (function(){function mv(){try{var p=document.getElementById('mx198'),s3=document.getElementById('step3');if(p&&s3&&s3.parentNode&&s3.nextSibling!==p){s3.parentNode.insertBefore(p,s3.nextSibling);}}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mv);else mv();
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('[id^="mx203t_"]'):null;if(t)window.__mx264prof=false;var r=e.target&&e.target.closest?e.target.closest('#mx203rProf'):null;if(r){[450,1100].forEach(function(ms){setTimeout(function(){try{var p=document.getElementById('mx198');if(p&&window.__mx264prof){p.style.display='';p.scrollIntoView({block:'start'});}}catch(_){}} ,ms);});}}catch(_){}} ,true);})();</script>
+<script>
+/* === MX270 (2026-12-28 网页版)：每日一问多认几类问法 ===
+   只补空档：原来认不出（null）、或只认到大类的问句，才按这里的规则归到已有的题材；原来已经认准的不动。
+   新认：运动健身（含中英混写的 jogging）、医美整形、找房租房、问家里长辈身体、英文问对方有没有骗我/出轨、早上还是下午出发这类二选一。
+   另：问的是一季、一年，或英文 when 问买房发财这类长事，范围按「年」算，不按「今天」算。 */
+(function(){
+  if(window.__mx270) return; window.__mx270=1;
+  function CAT(topic,fb){ var m=window.__mx251_ENGINE_CAT||{}; return m[topic]||fb; }
+  function intentOf(t){
+    if(/有没有骗|是不是骗|骗我|说谎|撒谎|外遇|出轨|劈腿|是不是真心|lying|lie to|lied to|cheat|faithful|honest with|affair|seeing someone/i.test(t)) return '真假';
+    if(/还是|或者|\bor\b/i.test(t)) return '选择';
+    if(/什么时候|何时|几时|\bwhen\b/i.test(t)) return '时机';
+    if(/该不该|要不要|应不应该|should i|shall i/i.test(t)) return '该不该';
+    return '成否';
+  }
+  var RULES=[
+    [/割双眼皮|双眼皮|整形|整容|医美|隆鼻|隆胸|抽脂|吸脂|拉皮|玻尿酸|肉毒|水光针|热玛吉|植发|种牙|牙齿矫正|箍牙|botox|filler|cosmetic|plastic surgery|eyelid surgery|double eyelid|nose job|rhinoplast|liposuction|facelift|hair transplant|lasik/i,'surgery','health'],
+    [/jogging|\bjog\b|慢跑|跑步|晨跑|夜跑|马拉松|健身|撸铁|举铁|瑜伽|普拉提|游泳|爬山|徒步|骑行|打球|踢球|打篮球|羽毛球|网球|乒乓|滑雪|滑冰|潜水|冲浪|攀岩|锻炼|workout|work out|\bgym\b|go for a run|go running|\brunning\b|\byoga\b|pilates|\bswim|\bhike\b|hiking|cycling|bike ride|tennis|basketball|soccer|\bski|snowboard|surfing|marathon/i,'sport','health'],
+    [/(找|租|看).{0,10}(房子|房|公寓|住处|住的地方)|租房|合租|找室友|(find|look for|looking for|get).{0,30}(place|apartment|flat|room|house).{0,24}(rent|live)|apartment hunt|\brent (a|an|the|this|that) /i,'rent','home',function(t){ return /买房|购房|买下|\bbuy\b/i.test(t)&&!/租|rent/i.test(t); }],
+    [/(爸|妈|父亲|母亲|父母|爷爷|奶奶|外公|外婆|姥姥|姥爷|公公|婆婆|岳父|岳母|老人|家里人|家人).{0,10}(身体|健康|病|恢复|康复|住院)|(parents?|\bmom\b|\bmum\b|mother|\bdad\b|father|grandma|grandpa|grandmother|grandfather|in-laws?)('s|s')?.{0,24}(health|sick|\bill\b|recover|hospital)/i,'recover','health'],
+    [/(boyfriend|girlfriend|husband|wife|partner|fianc[eé]e?|\bhe\b|\bshe\b).{0,40}(lying|lie to|lied|cheat|faithful|honest|affair|seeing someone)/i,'person','love',null,'真假']
+  ];
+  var TOD=/早上|早晨|上午|中午|下午|傍晚|晚上|夜里|凌晨|红眼|morning|afternoon|evening|at night|red-?eye/ig, TRIP=/飞机|机票|航班|出发|起飞|高铁|火车|车票|船票|flight|\bfly\b|plane|ticket|train|depart|leave/i;
+  var LONG={property:1,move:1,windfall:1,money:1,promotion:1,raise:1,jobhunt:1,quitjob:1,abroad:1,debt:1,fame:1,company:1,career:1,love:1,date:1,stock:1};
+  function weak(r){ return !r || r.via!=='mx251' || r.topic==='luck' || r.topic==='safety'; }
+  function pre(t,r){
+    if(!weak(r)) return null;
+    var tod=t.match(TOD);
+    if(tod&&tod.length>=2&&TRIP.test(t)&&/还是|或者|\bor\b/i.test(t)) return {cat:'travel',topic:'travel',intent:'选择',via:'mx270'};
+    for(var i=0;i<RULES.length;i++){ var u=RULES[i]; if(!u[0].test(t)) continue; if(u[3]&&u[3](t)) continue; return {cat:CAT(u[1],u[2]),topic:u[1],intent:u[4]||intentOf(t),via:'mx270'}; }
+    return null;
+  }
+  function scopeOf(t,r,cur){
+    if(/今天|今日|今晚|明天|后天|today|tonight|tomorrow|this (morning|afternoon|evening)/i.test(t)) return cur||'day';
+    if(/春天|夏天|秋天|冬天|春季|夏季|秋季|冬季|今年|明年|年底|年内|\bspring\b|\bsummer\b|\bautumn\b|\bwinter\b|this year|next year/i.test(t)) return 'year';
+    if(r&&r.intent==='时机'&&LONG[r.topic]&&/\bwhen\b|什么时候|何时|几时/i.test(t)) return 'year';
+    return cur||'day';
+  }
+  function hook(){
+    if(typeof window.zcClassify!=='function'||!window.zcClassify.__mx261) return false;
+    if(window.zcClassify.__mx270) return true;
+    var _o=window.zcClassify;
+    var w=function(text){
+      var t=''+(text||''), r=null; try{ r=_o.apply(this,arguments); }catch(e){}
+      if(!t) return r; if(!r&&window._zcQrefuse) return r;   /* 拒答的照旧拒答 */
+      if(r&&r.__mx261) return r;                              /* 挑日子的照旧走择日 */
+      var n=null; try{ n=pre(t,r); }catch(e){}
+      if(n){ n.scope=scopeOf(t,n,(r&&r.scope)||'day'); try{ window._zcQrefuse=null; window._zcQintent=n.intent; window._zcQtopic=n.topic; window._zcQtext=t; window._zcQscope=n.scope; }catch(e){} return n; }
+      if(r){ try{ var s2=scopeOf(t,r,r.scope); if(s2!==r.scope){ r.scope=s2; window._zcQscope=s2; } }catch(e){} }
+      return r;
+    };
+    for(var k in _o){ if(/^__/.test(k)) try{ w[k]=_o[k]; }catch(e){} }
+    w.__mx270=1; window.zcClassify=w; try{ zcClassify=w; }catch(e){} return true;
+  }
+  var n0=0; (function again(){ if(hook()||n0++>60) return; setTimeout(again,300); })();
+})();
+
+</script>
 <script>/* === MX267 (2026-12-28 网页版)：大运逐年展开 + 灾祸 1–10 评级 + 胎元/命宫/身宫 ===
    只加不改：不碰喜忌、排盘、原断语引擎；流年应期直接调用 MangpaiZhiduan。评级是规则累加分，不是概率。 */
+/* === MX269 (2026-12-28)：每步大运的「怎么防」和每年的「化解和风水提示」都加 Qi Compass 按钮；印为忌的盘，喜忌写回全站共用（体在财星时比劫为忌、官杀为喜）。 === */
 /* === MX268 (2026-12-28)：大运以地支为重（运支克冲穿体、喜神在运干被运支克都不算顺风）；每步大运加批注；大运放到卡片最前，命盘页、今天页各加入口；访客未满 18 岁时不出现婚恋字样；
    加「用风水来调」卡片（八宅命卦、吉凶方位、Qi Compass 按钮）；Qi Map 的说明改正；去掉不分男女的「男命…」一句。 === */
 (function(){
@@ -37939,7 +37998,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   var STUDY={z:'学业变动',e:'School changes',m:['转学、换专业、考试失手，或跟老师闹僵。','A change of school or major, an exam that slips, friction with a teacher.'],f:['重要考试多留一手，志愿和申请早准备；换学校换专业先跟家里商量。','Keep a backup for big exams, start applications early, and talk to family before changing school or major.']};
   function cat(k,d){ return k==='job'&&d.age<22?STUDY:CAT[k]; }
   var ORDER=['blood','road','ill','law','money','people','love','kin','job','fire'];
-  var ORGAN=[['肝胆、筋骨、手脚','liver, gallbladder, tendons and limbs'],['心脏、血压、眼睛','heart, blood pressure and eyes'],['脾胃、消化','stomach and digestion'],['喉咙、扁桃体、肺、皮肤、大肠','throat, tonsils, lungs, skin and bowel'],['肾、泌尿、妇科或男科、耳朵','kidneys, urinary and reproductive system, ears']];
+  var ORGAN=[['肝胆、筋骨、手脚','liver, gallbladder, tendons and limbs'],['心脏、血压、眼睛','heart, blood pressure and eyes'],['脾胃、消化','stomach and digestion'],['肺、气管和呼吸道、喉咙、扁桃体、鼻、皮肤、大肠','lungs and airways, throat, tonsils, nose, skin and bowel'],['肾、泌尿、妇科或男科、耳朵','kidneys, urinary and reproductive system, ears']];
 
   /* ── 流年主题：十神 × 顺逆；[zh顺, zh逆, en顺, en逆] ── */
   var TH=[
@@ -37983,7 +38042,13 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     var gs=[P[0][0],P[1][0],P[3][0]].map(function(s){return godIdx(ds,s);});
     var gb=P.map(function(p){return godIdx(ds,BMAIN[p[1]]);});
     var b={P:P,ds:ds,x:x,gs:gs,gb:gb,all:gs.concat(gb),male:chart.male,by:+chart.meta.y,br:P.map(function(p){return p[1];})};
-    OV={}; b.yin=yinJudge(b); if(b.yin&&b.yin.bad){ var me=SE[ds]; OV[(me+4)%5]=-1; OV[me]=0; OV[(me+2)%5]=1; if(vE((me+1)%5)<0) OV[(me+1)%5]=0; }
+    /* MX269：印的真假只判一次，结果记在这张盘的喜忌对象上，并写回全站共用的喜忌（x.xi / x.ji），让今天页、流年、每日一问等旧版块和这张卡片说同一套话。 */
+    if(x&&x.__ov){ OV=x.__ov; b.yin=x.__yin; }
+    else{ OV={}; b.yin=yinJudge(b); if(b.yin&&b.yin.bad){ var me=SE[ds]; OV[(me+4)%5]=-1; OV[me]=0; OV[(me+2)%5]=1; if(vE((me+1)%5)<0) OV[(me+1)%5]=0;
+        /* 体落在财星上：比劫是克体之神，按忌；官杀制住比劫、护体，按喜（创始人定的案例：喜金水、忌木火） */
+        try{ var bo9=ty(b).bo; if(bo9&&bo9.e===(me+2)%5){ OV[me]=-1; OV[(me+3)%5]=1; } }catch(e){} }
+      else if(x&&(x.follow==='cong'||x.follow==='jiacong')){ OV[(SE[ds]+4)%5]=-1; }   /* MX269：从弱的盘（真从、假从都算）——印来生身是逆势，又生旺克体的比劫，按忌。创始人案例：假从财的男命，金水运是灾 */
+      if(x){ x.__ov=OV; x.__yin=b.yin; try{ for(var e9=0;e9<5;e9++){ if(OV[e9]===undefined) continue; x.xi.delete(e9); x.ji.delete(e9); if(OV[e9]>0) x.xi.add(e9); else if(OV[e9]<0) x.ji.add(e9); } }catch(e){} } }
     return b;
   }
   function luckOf(b,y){ var a=y-b.by,r=null; chart.luck.forEach(function(l){ if(a>=l.age&&a<l.age+10) r=l; }); return r; }
@@ -38044,6 +38109,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     if(!D) return 0; var a=SE[D[0]],c=SE[BMAIN[D[1]]],vs=v7(a),vb=v7(c),o=ty(b).bo;
     if(o){ var gd=D[1]===o.v||grp3(D[1])===grp3(o.v)||he(D[1],o.v);
       if(!gd&&((c+2)%5===o.e||ch(D[1],o.v)||chuan(D[1],o.v))) vb=vb>0?0:-1;
+      if(gd&&vb<0) vb=0;   /* MX269：运支和体同局、相合时护体，哪怕它的五行本是忌，也不按忌算 */
       if((a+2)%5===o.e) vs=Math.min(vs,0); }
     if(vs>0&&(c+2)%5===a) vs=0;
     var v=.5*vs+1.5*vb; return v>2?2:v<-2?-2:v;
@@ -38271,17 +38337,18 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     if(clash.length){ var h1=[0,1,2,3,4,5,6,7,8,9,10,11].filter(function(v){return he(v,d.lb);})[0]; li.push('<b>'+L('化冲','Easing the clash')+'</b>'+L('：这一年冲，老办法是“以合解冲”，带一个'+SX[h1]+'的小挂件，或把它放在床头。',': the old way is to answer a clash with a match: carry a small '+SXE[h1]+' charm, or keep one by the bed.')); }
     li.push('<b>'+L('家里今年别动土的方位','Leave these sides of the house alone this year')+'</b>'+L('：'+wu[0]+'（五黄，最凶）、'+sui[0]+'（太岁）、'+no[0]+'（三煞）。不装修、不钻墙、不大搬家具。病符在'+bi[0]+'，睡在那边的人要多注意身体，放一件铜器或金属的东西压一压。出远门、搬家也少往'+sui[0]+'和'+po[0]+'这两头走。',': '+wu[1]+' (Five Yellow, the worst), '+sui[1]+' (the Year Lord) and '+no[1]+' (Three Killings). No renovation, drilling or moving heavy furniture. The Illness star sits in the '+bi[1]+': whoever sleeps there should mind their health; a brass or metal object is the usual remedy. For long trips and moves, avoid '+sui[1]+' and '+po[1]+' too.'));
     li.push('<b>'+L('今年的喜位','This year’s bright spot')+'</b>'+L('在'+good[0]+'：放一盏灯或一盆红花，常去坐坐。',' is the '+good[1]+': put a lamp or a red plant there and use it often.'));
-    return '<h5>'+L('化解和风水提示','Remedies and feng shui')+'</h5><ul class="g7ul">'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><p>'+L('不知道家里哪边是哪边？打开 ','Not sure which side is which? Open ')+'<a href="https://qicompass.app/" target="_blank" rel="noopener">Qi Compass</a>'+L('，手机平放就能量出方位，也能看房子周围的山水。身体想按中医的办法调养，可以用 ',' and lay your phone flat; it also reads the land around a house. For TCM-style self-care, see ')+'<a href="https://qimap.app/" target="_blank" rel="noopener">Qi Map</a>'+L('。','.')+'</p><p class="g7note">'+L('颜色、方位是老祖宗的办法，图个安心。真正管用的是上面“怎么防”那几条，先做那个。','Colors and directions are tradition, for peace of mind. The practical steps above come first.')+'</p>'; }
+    return '<h5>'+L('化解和风水提示','Remedies and feng shui')+'</h5><ul class="g7ul">'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>'+qcBtn(L('用 Qi Compass 量出这几个方位','Find these directions with Qi Compass'))+'<p>'+L('不知道家里哪边是哪边？打开 ','Not sure which side is which? Open ')+'<a href="https://qicompass.app/" target="_blank" rel="noopener">Qi Compass</a>'+L('，手机平放就能量出方位，也能看房子周围的山水。身体想按中医的办法调养，可以用 ',' and lay your phone flat; it also reads the land around a house. For TCM-style self-care, see ')+'<a href="https://qimap.app/" target="_blank" rel="noopener">Qi Map</a>'+L('。','.')+'</p><p class="g7note">'+L('颜色、方位是老祖宗的办法，图个安心。真正管用的是上面“怎么防”那几条，先做那个。','Colors and directions are tradition, for peace of mind. The practical steps above come first.')+'</p>'; }
   function line(d){ var t=top(d).slice(0,2).map(function(k){return cat(k,d)[zh()?'z':'e'];}); var a=t.length&&d.risk>=4?L('防：','Watch: ')+t.join(L('、',', ')):'';
     var g=d.G[0]&&d.luck>=5?L('利：','Good: ')+(zh()?d.G[0].q:d.G[0].qe).replace(/^(命宫流年见|Life Palace year star, )/,'').split(/[，,:：]/)[0]:''; return [a,g].filter(Boolean).join(L('；','; '))||L('平稳的一年','A quiet year'); }
   function yearHTML(b,d){
     var z=zh(),t=top(d),h='<div class="g7th">'+(d.age<14?kidTheme():theme(d))+'</div>';
     if(t.length){ h+='<h5>'+L('这一年要防什么','What to guard against')+'</h5>'+t.map(function(k){ var n=d.lv[k],c=cat(k,d);
-      return '<div class="g7c"><div class="g7ch"><b>'+c[z?'z':'e']+'</b><span class="g7bar"><i style="width:'+n*10+'%;background:'+col(n)+'"></i></span><em style="color:'+col(n)+'">'+n+'/10</em></div><p>'+c.m[z?0:1]+(k==='ill'?L('重点看：','Mainly: ')+organ(d)+L('。','.')+months(d):'')+'</p><p class="g7f"><b>'+L('怎么防：','Do this: ')+'</b>'+c.f[z?0:1]+'</p></div>'; }).join(''); }
+      return '<div class="g7c"><div class="g7ch"><b>'+c[z?'z':'e']+'</b><span class="g7bar"><i style="width:'+n*10+'%;background:'+col(n)+'"></i></span><em style="color:'+col(n)+'">'+n+'/10</em></div><p>'+c.m[z?0:1]+(k==='ill'?L('重点看：','Mainly: ')+organTxt(b,d)+L('。','.')+months(d):'')+'</p><p class="g7f"><b>'+L('怎么防：','Do this: ')+'</b>'+c.f[z?0:1]+'</p>'+planned(b,d,k)+'</div>'; }).join(''); }
     else h+='<p class="g7f">'+L('没有哪一类灾特别突出，照常过日子就好。','No single kind of trouble stands out. Live normally.')+'</p>';
     if(d.R.length) h+='<h5>'+L('断语和依据','The sayings and why')+'</h5>'+d.R.map(function(r){ return '<div class="g7r bad"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。应在：','. Shows up as: ')+r.c.filter(function(k){return d.lv[k]>1;}).map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', '))+'</p></div>'; }).join('');
     h+='<h5>'+L('春夏秋冬，哪一段要小心','Season by season')+'</h5><div class="g7sea">'+seasons(b,d.lb).map(function(p,i){ var a=CG[p[0]],c=CG[p[1]],n=a[2]+c[2],q=n<=-3?['小心','careful','#c0392b','#fbe3df']:n<0?['留神','watch','#a8720c','#fbefd2']:n===0?['平','even','#5d5142','#ece5da']:['顺','good','#2f7d49','#e3f1e4'];
       return '<div><b>'+(z?SEA[i][0]:SEA[i][2])+'<small>'+(z?SEA[i][1]:SEA[i][3])+'</small></b><span>'+(p[0]===p[1]?a[z?0:1]+L('：',': ')+a[z?3:4]:a[z?0:1]+L('：',': ')+a[z?3:4]+L('；后半段','; then ')+c[z?0:1]+L('：',': ')+c[z?3:4])+L('。','.')+'</span><em style="color:'+q[2]+';background:'+q[3]+'">'+q[z?0:1]+'</em></div>'; }).join('')+'</div>';
+    h+=monthsHTML(b,d);
     var n9=nine(d.age,b.male); h+='<p class="g7f">'+L('九星照命：虚岁 '+(d.age+1)+'，'+n9[0]+'值年，'+n9[3]+'。','Nine Stars: '+n9[1]+' watches over this age. '+n9[4][0].toUpperCase()+n9[4].slice(1)+'.')+'</p>';
     h+=fixHTML(b,d);
     if(d.G.length) h+='<h5>'+L('这一年的好处','What helps')+'</h5>'+d.G.map(function(r){ return '<div class="g7r good"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。','.')+'</p></div>'; }).join('');
@@ -38415,6 +38482,31 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       return h; }catch(e){ return ''; }
   }
   /* MX268：这步大运的批注——总评、最要当心的年、比较顺的年、多半应在哪、身体看哪里、怎么防 */
+  /* MX269：预防、化解的地方都接上 Qi Compass（风水属于传统文化内容，仅供参考） */
+  function qcBtn(t){ return '<a href="https://qicompass.app/" target="_blank" rel="noopener" style="display:inline-block;margin:8px 0 4px;padding:10px 15px;border-radius:11px;background:#2f7d49;color:#fff;font-weight:700;font-size:14px;line-height:1.35;text-decoration:none">'+t+' ›</a>'; }
+  /* MX269：这一年身体看哪里——体被伤先看体那一行；流年地支冲、穿到命里哪个字，两边的五行各算一处；都没有才看流年天干所克的一行。最多三处。 */
+  function orgEls(b,d){ var a=[],add=function(e){ if(a.indexOf(e)<0) a.push(e); }; if(d.bo) add(d.bo.e);
+    b.br.forEach(function(v){ if(ch(d.lb,v)||chuan(d.lb,v)){ add(SE[BMAIN[v]]); add(SE[BMAIN[d.lb]]); } });
+    if(!a.length) add((SE[d.ls]+2)%5); return a.slice(0,3); }
+  function organTxt(b,d){ return orgEls(b,d).map(function(e){return ORGAN[e][zh()?0:1];}).join(zh()?'；':'; '); }
+  /* MX270：流月——这一年十二个月，折叠着放。按喜忌、和「体」的关系、和流年的关系分四档；今年体受伤时，应期的月份至少算「留神」。 */
+  /* MX270：手术、见血的象也可能应在本来就要做的事上（剖腹产、已计划的小手术、医美）。只对成年人显示；不劝人为了避灾去动刀。 */
+  function planned(b,d,k){ try{ if((k!=='ill'&&k!=='blood')||kidNow(b)||d.age<18) return ''; var birth=!b.male&&d.age>=20&&d.age<=48;
+      return '<p class="g7f">'+L('传统的看法：手术、见血的象，也可能应在本来就要做的事上——'+(birth?'剖腹产、':'')+'已经计划好的小手术、医美、拔智齿、献血。这一年本来就打算做的，可以安排在这一年，老话叫“应掉”。但不要为了避灾专门去动刀：手术本身有风险，做不做、什么时候做，听医生的。','Traditional view: the surgery-or-blood sign can also land on something already planned — '+(birth?'a C-section, ':'')+'a minor operation you had scheduled, a cosmetic procedure, a wisdom tooth, donating blood. If you were going to do one anyway, this year is a fitting time. Do not have surgery just to avoid bad luck: every operation carries risk, so whether and when is your doctor’s call.')+'</p>'; }catch(e){ return ''; } }
+  function monthsHTML(b,d){ try{ var z=zh(),o=ty(b).bo,st0=((d.ls%5)*2+2)%10,rows='',due=[];
+      if(d.bo&&o){ due=[d.lb,m12(d.lb+6)]; for(var q=0;q<12;q++) if(SE[BMAIN[q]]===o.e&&o.e!==2) due.push(q); if(o.e===2) due.push(o.v); }
+      for(var i=0;i<12;i++){ var mb=(2+i)%12,ms=(st0+i)%10,c=SE[BMAIN[mb]],s=-(.5*v7(SE[ms])+1.5*v7(c)),why=[];
+        var gd=!!o&&(mb===o.v||grp3(mb)===grp3(o.v)||he(mb,o.v));
+        if(o&&!gd){ if(ch(mb,o.v)){ s+=2; why.push(L('冲你的体（'+B[o.v]+'）','clashes with your body word '+B[o.v])); } else if(chuan(mb,o.v)){ s+=2; why.push(L('穿你的体（'+B[o.v]+'）','harms your body word '+B[o.v])); } else if((c+2)%5===o.e){ s+=2; why.push(L('克你的体（'+B[o.v]+'）','controls your body word '+B[o.v])); } }
+        if(o&&gd&&mb!==o.v){ s-=1; why.push(L('和体同局相合，护体','sides with your body word')); }
+        if(mb===d.lb){ s+=1; why.push(L('和流年同一个字，这一年的事多在这个月发动','same branch as the year: the year’s themes tend to surface now')); }
+        else if(ch(mb,d.lb)){ s+=1; why.push(L('冲流年，变动多','clashes with the year: more change')); }
+        var hit=[]; b.br.forEach(function(v){ if(ch(mb,v)&&!(o&&v===o.v)&&hit.indexOf(B[v])<0) hit.push(B[v]); }); if(hit.length){ s+=.5; why.push(L('冲命里的'+hit.join('、'),'clashes with '+hit.join(', ')+' in your chart')); }
+        if(due.indexOf(mb)>=0){ s=Math.max(s+2,2.2); why.push(L('今年体受伤，按应期容易落在这个月','the body word is under attack this year, and this is one of the months it tends to show')); }
+        if(!why.length) why.push(v7(c)>0?L('月令是喜神','a favorable month'):v7(c)<0?L('月令是忌神','an unfavorable month'):L('平常','ordinary'));
+        var lv=s>=3?3:s>=1.5?2:s<=-1.5?0:1,lab=[L('顺','easy'),L('平','even'),L('留神','watch'),L('小心','care')][lv],col2=['#2f7d49','#7a6a55','#c98a3a','#b5502f'][lv];
+        rows+='<tr><td style="white-space:nowrap;padding:5px 8px 5px 0;vertical-align:top"><b>'+S[ms]+B[mb]+'</b> <small>'+L('约 '+MZ[mb]+' 月',ME[MZ[mb]-1])+'</small></td><td style="white-space:nowrap;padding:5px 8px;vertical-align:top;color:'+col2+';font-weight:700">'+lab+'</td><td style="padding:5px 0;vertical-align:top">'+why.join(L('；','; '))+'</td></tr>'; }
+      return '<details style="margin:10px 0"><summary style="cursor:pointer;font-weight:700;padding:6px 0">'+L('流月：这一年十二个月（点开）','Month by month (tap to open)')+'</summary><table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:4px">'+rows+'</table><p class="g7note">'+L('每个月从节气算起（寅月从立春，约 2 月 4 日；最后的丑月已经到下一年 1 月）。括号里是大致的公历月份。','Each month starts at its solar term (the first at Start of Spring, around February 4; the last one falls in the next January). The Gregorian month is approximate.')+'</p></details>'; }catch(e){ return ''; } }
   function decSum(b,l,ys,lock){
     try{ var z=zh(),gs=S.indexOf(l.gz[0]),gb=B.indexOf(l.gz[1]),a=SE[gs],c=SE[BMAIN[gb]],vs=v7(a),vb=v7(c),o=ty(b).bo,lab=dlab(b,[gs,gb]);
       var W=function(v){return v>0?L('喜','favorable'):v<0?L('忌','unfavorable'):L('平','neutral');};
@@ -38427,7 +38519,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       var bad=ys.filter(function(d){return d.risk>=6;}).sort(function(p1,q1){return q1.tot-p1.tot;}).slice(0,4).sort(function(p1,q1){return p1.y-q1.y;});
       var good=ys.filter(function(d){return d.luck>=7&&d.risk<=5;}).sort(function(p1,q1){return q1.gp-p1.gp;}).slice(0,3).sort(function(p1,q1){return p1.y-q1.y;});
       var h='<h5>'+L('这步运的批注','Notes on this decade')+'</h5>'+p;
-      if(bad.length) h+='<p><b>'+L('最要当心的年份','Years needing the most care')+'</b></p><ul class="g7ul">'+bad.map(function(d){ var t=top(d)[0],r=d.R[0]; return '<li><b>'+d.y+' '+d.gz+L('（',' (')+d.age+L('岁）',' yrs) ')+L('险 ','risk ')+d.risk+'</b>'+(t?L('：',': ')+cat(t,d)[z?'z':'e']:'')+(!lock&&r?L('。','. ')+(z?r.q+'（'+r.w+'）':r.qe+' ('+r.we+')'):'')+'</li>'; }).join('')+'</ul>';
+      if(bad.length) h+='<p><b>'+L('最要当心的年份','Years needing the most care')+'</b></p><ul class="g7ul">'+bad.map(function(d){ var t=top(d)[0],r=d.R[0]; var tt=top(d).filter(function(k){return d.lv[k]>=5;}).slice(0,3); if(!tt.length&&t) tt=[t]; var body=d.lv.ill>=5||d.lv.blood>=5||d.lv.road>=5||d.lv.fire>=5; return '<li><b>'+d.y+' '+d.gz+L('（',' (')+d.age+L('岁）',' yrs) ')+L('险 ','risk ')+d.risk+'</b>'+(tt.length?L('：',': ')+tt.map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', ')):'')+(!lock&&body?L('。身体看：','. Body: ')+organTxt(b,d):'')+(!lock&&!b.male&&!kidNow(b)&&d.age>=18&&d.age<=55&&d.lv.ill>=5?L('。女命的手术之象，也可能应在'+(d.age>=20&&d.age<=48?'剖腹产或':'')+'医美这类手术上','. For a woman the surgery sign can also land on '+(d.age>=20&&d.age<=48?'a C-section or ':'')+'a cosmetic procedure'):'')+(!lock&&r?L('。依据：','. Why: ')+(z?r.q+'（'+r.w+'）':r.qe+' ('+r.we+')'):'')+'</li>'; }).join('')+'</ul>';
       else h+='<p>'+L('这十年没有特别重的年份。','No year in this decade stands out as heavy.')+'</p>';
       if(good.length) h+='<p><b>'+L('比较顺的年份','Easier years')+'</b>'+L('：',': ')+good.map(function(d){return d.y+' '+d.gz;}).join(L('、',', '))+L('。','.')+'</p>';
       var sum={}; ys.forEach(function(d){ ORDER.forEach(function(k){ if(d.lv[k]>=5) sum[k]=(sum[k]||0)+d.lv[k]; }); });
@@ -38436,7 +38528,8 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       if(lock) return h+'<div style="padding:12px;border-radius:12px;background:rgba(192,112,74,.1);text-align:center"><p>'+L('这步运的细批（原因、身体看哪里、怎么防）是会员内容。','The full notes for this decade (reasons, body, what helps) are in Plus.')+'</p><button data-g7pay="1" style="border:0;border-radius:13px;padding:11px 18px;font-weight:700;font-size:15px;color:#fff;background:#b0603b;margin-top:6px">'+L('免费试用 3 天','Try 3 days free')+'</button></div>';
       if(o) h+='<p><b>'+L('身体留意','Body')+'</b>'+L('：',': ')+ORGAN[o.e][z?0:1]+((hC||hX||hK)?L('。这步运里这几处最要紧，定期检查。','. These matter most in this decade: check them regularly.'):L('。','.'))+'</p>';
       var w=ys.slice().sort(function(p1,q1){return q1.tot-p1.tot;})[0],e=useEl(b,w),f=FIX[e],EN=[['木','Wood'],['火','Fire'],['土','Earth'],['金','Metal'],['水','Water']];
-      h+='<p><b>'+L('怎么防','What helps')+'</b>'+L('：这十年用“'+EN[e][0]+'”来帮你。穿戴多用'+f.c[0]+'；身边放'+f.o[0]+'；方位上多往'+f.d[0]+'；平时多'+f.do_[0]+'。重的那几年年初先做体检，大的决定避开那几年。',': lean on '+EN[e][1]+' this decade. Wear '+f.c[1]+'; keep '+f.o[1]+' around you; favor the '+f.d[1]+'; do more of: '+f.do_[1]+'. In the heavy years get a check-up early, and keep big decisions out of them.')+'</p>';
+      h+='<p><b>'+L('怎么防','What helps')+'</b>'+L('：这十年用“'+EN[e][0]+'”来帮你。穿戴多用'+f.c[0]+'；身边放'+f.o[0]+'；方位上多往'+f.d[0]+'；平时多'+f.do_[0]+'。重的那几年年初先做体检，大的决定避开那几年。',': lean on '+EN[e][1]+' this decade. Wear '+f.c[1]+'; keep '+f.o[1]+' around you; favor the '+f.d[1]+'; do more of: '+f.do_[1]+'. In the heavy years get a check-up early, and keep big decisions out of them.')+'</p>'
+       +'<p>'+L('想从住的地方下手：用 Qi Compass 量出家里的'+f.d[0]+'，卧室、书桌往那边靠；每年不宜动的方位它也会标出来。','To work on your home: use Qi Compass to find the '+f.d[1]+' of your home and move the bed or desk toward it; it also marks the sides to leave alone each year.')+'</p>'+qcBtn(L('用 Qi Compass 按方位来调','Adjust by direction with Qi Compass'));
       return h; }catch(e){ return ''; } }
   /* MX268：两个入口。命盘页最上面一个，今天页最上面一个，点了跳到大运流年。 */
   function jump(){ var host=document.getElementById('mx267'); if(!host) return; var hid=host.getBoundingClientRect().height===0,bar=document.getElementById('mx203bar'); if(hid&&bar&&bar.children[2]){ var k=bar.children[2]; (k.querySelector('button')||k).click(); } setTimeout(function(){ try{ host.scrollIntoView({block:'start'}); }catch(e){} },hid?400:0); }
@@ -38447,6 +38540,13 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       mk('mx268c','chart',btn(L('大运流年：逐年风险、灾祸和预防','Decades and years: risks and what to do'),L('今年 ','This year: ')+s2+L(' · 点这里直接看',' · tap to open')));
       mk('mx268t','today',btn(L('今年的风险和预防','This year’s risks and what to do'),s2+L(' · 点开看大运流年',' · open decades and years')));
     }catch(e){} }
+  /* MX269：「未来 12 个月」（流月）那张卡被大运流年卡挤到很下面去了——把大运流年卡挪到它后面，并在命盘页顶上给它也加一个入口。 */
+  function card12(){ var host=document.getElementById('mx267'); if(!host||!host.parentNode) return null; var ch1=host.parentNode.children; for(var i=0;i<ch1.length;i++){ var q=ch1[i]; if(q.id!=='mx268m'&&q.getAttribute('data-mx203')==='chart'&&/^\s*(未来\s*12\s*个月|The next 12 months)/.test(q.textContent||'')) return q; } return null; }
+  function jump12(){ var c=card12(); if(c){ try{ c.scrollIntoView({block:'start'}); }catch(e){} } }
+  function place12(){ try{ var host=document.getElementById('mx267'),c=card12(); if(host&&c&&c.nextElementSibling!==host) c.parentNode.insertBefore(host,c.nextSibling);
+      var m=document.getElementById('mx268m'),top1=document.getElementById('mx268c'); if(c&&top1&&!m){ m=document.createElement('div'); m.id='mx268m'; m.className='card'; m.setAttribute('data-keepcjk','1'); m.setAttribute('data-mx203','chart'); m.setAttribute('data-mx203ok','1'); m.style.padding='0'; m.style.overflow='hidden'; m.addEventListener('click',jump12); top1.parentNode.insertBefore(m,top1.nextSibling); }
+      if(m){ var t=L('未来 12 个月：每个月的运程','The next 12 months, month by month'),t2=L('流月在这里 · 点这里直接看','Monthly outlook · tap to open'),hh='<button type="button" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:14px 16px;font:inherit;color:inherit;text-align:left;cursor:pointer"><span><b>'+t+'</b><br><small style="opacity:.78">'+t2+'</small></span><span style="font-size:22px;line-height:1">›</span></button>'; if(m.getAttribute('data-h')!==hh){ m.setAttribute('data-h',hh); m.innerHTML=hh; } if(!c) m.classList.add('mx268hide'); else m.classList.remove('mx268hide'); }
+    }catch(e){} }
   var navK='';
   /* MX268：看的是未成年人的盘时，把旧模块里专讲感情婚姻的几块收起来（命盘页的感情卡、姻缘页、今天页的「婚姻」按钮）。换成成年人的盘就恢复。 */
   function kidHide(){ try{ var kid=false; try{ kid=kidNow(base()); }catch(e){} var s3=document.getElementById('step3'); if(!s3) return;
@@ -38454,7 +38554,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       var want=[]; if(kid){ var ch0=s3.children,i; for(i=0;i<ch0.length;i++){ var c=ch0[i],tab=c.getAttribute('data-mx203'); if(tab==='love') want.push(c); else if(tab==='chart'&&c.id!=='mx267'&&/^\s*(感情|Love)/.test(c.textContent||'')) want.push(c); }
         var bar=document.getElementById('mx203bar'); if(bar&&bar.children[3]) want.push(bar.children[3]);
         var tb=document.getElementById('__mx179bar'); if(tb){ var bs=tb.querySelectorAll('button,a,[role=button]'); for(i=0;i<bs.length;i++){ if(/^\s*(婚姻|Marriage|Love)\s*$/.test(bs[i].textContent||'')) want.push(bs[i]); } } }
-      var had=document.querySelectorAll('.mx268hide'),j; for(j=0;j<had.length;j++){ if(want.indexOf(had[j])<0) had[j].classList.remove('mx268hide'); }
+      var had=document.querySelectorAll('.mx268hide'),j; for(j=0;j<had.length;j++){ if(want.indexOf(had[j])<0&&had[j].id!=='mx268m') had[j].classList.remove('mx268hide'); }
       for(j=0;j<want.length;j++){ if(!want[j].classList.contains('mx268hide')) want[j].classList.add('mx268hide'); }
     }catch(e){} }
   function render(){
@@ -38501,11 +38601,13 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
       var st=window.__mx213||{},k=[JSON.stringify(chart.P),chart.male,chart.meta.y,lang,!!st.gated,!!st.owned].join();
       if(k!==key||!host.firstChild){ if(k.split(',en,')[0]!==key.split(',en,')[0]&&JSON.stringify(chart.P)!==host.dataset.p){ open={d:null,y:null}; host.dataset.p=JSON.stringify(chart.P); } key=k; render(); }
       if(navK!==key||!document.getElementById('mx268c')||!document.getElementById('mx268t')){ navK=key; navs(); }
-      kidHide();
+      kidHide(); place12();
     }catch(e){ if(window.console) console.warn('mx267',e); } }
   /* 两个写错名字的折叠按钮 */
   function names(){ try{ document.querySelectorAll('.mx203fold').forEach(function(w){ var id=w.getAttribute('data-fid'),l=w.querySelector('.mx203btn .l'),n=0; if(!l) return;
       if(id==='mpZhiduan') n=L('盲派直断 · 命里带的断语','Old-master sayings in your chart'); if(id==='bpArc') n=L('大运走势图和总览','Decade curve and overview'); if(n&&l.textContent!==n) l.textContent=n; }); }catch(e){} }
+  /* MX269：别的版块第一次取喜忌时，就先把上面的改写做完（否则它们会先按旧喜忌画一遍） */
+  try{ if(typeof xiJiCalc==='function'&&!xiJiCalc.__mx269){ var xj0=xiJiCalc,xjw=function(){ var x=xj0.apply(this,arguments); if(x&&!x.__ov&&!xjw.busy&&typeof chart!=='undefined'&&chart&&chart.meta){ xjw.busy=1; try{ base(); }catch(e){} xjw.busy=0; } return x; }; xjw.__mx269=1; window.xiJiCalc=xjw; } }catch(e){}
   function boot(){ var s=document.createElement('style'); s.id='mx267css'; s.textContent=CSS; document.head.appendChild(s); mount(); names(); setInterval(function(){ mount(); names(); },700); }
   window.__mx267api={fs:function(){var b=base();return {gua:fsGua(b),t:FS_T[fsGua(b)]};},dfav:function(s0,b0){return dfav(base(),[s0,b0]);},seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
