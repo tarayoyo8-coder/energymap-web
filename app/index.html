@@ -36301,7 +36301,8 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       +'<div style="font-weight:700;font-size:1.02em;line-height:1.5;color:'+b.col+'">'+esc(b.head)+'</div>';
     if(b.sub) h+='<div style="font-size:.86em;margin-top:6px;line-height:1.6;opacity:.9">'+esc(b.sub)+'</div>';
     if(b.task) h+='<div style="font-size:.86em;margin-top:4px;line-height:1.6"><span style="opacity:.6">'+(zh?'现在先做这一件：':'Do this now: ')+'</span><b>'+esc(b.task)+'</b></div>';
-    h+='<div style="font-size:.7em;opacity:.45;margin-top:6px">'+(zh?'下面是它为什么这么说 · 倾向非判决':'Why it says so, below · a tendency, not a verdict')+'</div></div>';
+    if(b.extraHTML) h+=b.extraHTML;
+    h+='<div style="font-size:.7em;opacity:.45;margin-top:6px">'+(b.foot?esc(b.foot):(zh?'下面是它为什么这么说 · 倾向非判决':'Why it says so, below · a tendency, not a verdict'))+'</div></div>';
     return h;
   }
 
@@ -36345,7 +36346,7 @@ html[data-tdq="term"] .lt-r{background:rgba(232,139,139,.18);color:#E88B8B}
       if(!q){ out.classList.remove('mx251on'); var o0=document.getElementById('mx251'); if(o0) o0.remove(); return; }  /* 点题材标签、没打字：走旧的 */
       if(cls && cls.topic==='fengshui' && window.__mx252){ ensureCSS(); hideOldHead(out); out.classList.add('mx251on'); return; }   /* 风水题交给 MX252 */
       if(window.__mx261 && window.__mx261isZeri && window.__mx261isZeri(q)){ ensureCSS(); hideOldHead(out); out.classList.add('mx251on'); return; }   /* 择日题交给 MX261 */
-      var b=build(r,q,cls,zh); if(!b) return;
+      var b=(window.__mx266build?window.__mx266build(r,q,cls,zh):null)||build(r,q,cls,zh); if(!b) return;
       ensureCSS(); hideOldHead(out); out.classList.add('mx251on');
       var h=html(b,zh), old=document.getElementById('mx251');
       if(old){ if(old.outerHTML!==h) old.outerHTML=h; } else out.insertAdjacentHTML('afterbegin',h);
@@ -37664,9 +37665,758 @@ html:not([data-tdq="term"]) body:not(.zc-dark) #mx203meSub, html:not([data-tdq="
 html:not([data-tdq="term"]) body:not(.zc-dark) #mx197priv > summary{ color:#8a5a2b !important; }
 html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 label, html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 .fl, html:not([data-tdq="term"]) body:not(.zc-dark) #mx198 .note{ color:#a8cfb8 !important; }
 </style>
+<script>
+/* === MX266 (2026-12-17 网页版)：每日一问认「为什么」——为何头疼、为何膀子疼、为何丢了钱包、为何和老公吵架……
+   做法：用当天的日干支，对照问的人自己的命盘和五行喜忌，按古书的对应去看；对得上就说对得上，对不上就照实说对不上，不硬凑。
+   身体部位的对应出自《三命通会》卷七「论疾病」：
+     天干：甲头 乙项 丙肩 丁心 戊胁 己腹 庚脐 辛股 壬胫 癸足；甲胆乙肝丙小肠，丁心戊胃己脾，庚大肠辛肺，壬膀胱癸肾。
+     地支：子膀胱耳 丑胞肚脾 寅胆脉两手 卯十指肝 辰皮肩胸 巳面咽齿 午眼目 未胃脘膈脊梁 申大肠经络肺 酉精血小肠 戌命门腿踝足 亥头肾；
+           午头，巳未两肩，辰申左右二膊，卯酉双胁，寅戌腿，丑亥脚。
+     原则：「受亏主病」——哪个字被克、被冲，它管的地方就容易不舒服。
+   只说部位，不说病名；身体类都带就医提醒。只管三类问题（身体、丢东西破财、口角），别的「为什么」照旧走原来的路。 */
+(function(){
+  if(window.__mx266) return;
+  var KE=[2,3,4,0,1], SZ='甲乙丙丁戊己庚辛壬癸', BZ='子丑寅卯辰巳午未申酉戌亥';
+  var SN=['Jia','Yi','Bing','Ding','Wu','Ji','Geng','Xin','Ren','Gui'], BN=['Zi','Chou','Yin','Mao','Chen','Si','Wu','Wei','Shen','You','Xu','Hai'];
+  var SEL=[0,0,1,1,2,2,3,3,4,4], BEL=[4,2,0,0,2,1,1,2,3,3,2,4], BM=[9,5,0,1,4,2,3,5,6,7,4,8];
+  var ELZ=['木','火','土','金','水'], ELE=['Wood','Fire','Earth','Metal','Water'];
+  var GODZ=['比肩','劫财','食神','伤官','偏财','正财','七杀','正官','偏印','正印'];
+  var GODE=['Peer (Bi Jian)','Rob Wealth (Jie Cai)','Eating God','Hurting Officer (Shang Guan)','Indirect Wealth','Direct Wealth','Seven Killings (Qi Sha)','Direct Officer','Indirect Resource','Direct Resource'];
+  /* [键, 中文名, 英文名, 中文认法, 英文认法, 天干, 地支, 就医提醒类别] —— 先具体后笼统 */
+  var PARTS=[
+    ['shin','小腿','shin or calf',/小腿|胫|腿肚/,/\b(shins?|calf|calves)\b/i,[8],[],'leg'],
+    ['finger','手指','fingers',/手指|指关节/,/\bfingers?\b/i,[],[3],'gen'],
+    ['hand','手','hands',/手腕|手掌|手心|双手|两手|手(疼|痛|酸|麻|胀|抽)/,/\b(hands?|wrists?)\b/i,[],[2,3],'gen'],
+    ['arm','胳膊','arm',/胳膊|手臂|膀子|臂膀|上臂|臂|肘/,/\b(arms?|elbows?)\b/i,[],[4,8],'arm'],
+    ['shoulder','肩膀','shoulder',/肩/,/\bshoulders?\b/i,[2],[5,7],'gen'],
+    ['neck','脖子','neck',/脖子|颈|落枕|后项/,/\bneck\b/i,[1],[],'gen'],
+    ['head','头','head',/头/,/\b(head|headaches?|migraines?)\b/i,[0],[6,11],'head'],
+    ['eye','眼睛','eyes',/眼/,/\beyes?\b/i,[],[6],'gen'],
+    ['ear','耳朵','ears',/耳/,/\bears?\b/i,[],[0],'gen'],
+    ['tooth','牙','teeth',/牙|齿/,/\b(tooth|teeth|toothache)\b/i,[],[5],'gen'],
+    ['throat','喉咙','throat',/喉|咽|嗓子/,/\bthroat\b/i,[],[5],'gen'],
+    ['face','脸','face',/脸|面部/,/\bface\b/i,[],[5],'gen'],
+    ['heart','心口','heart area',/心口|心脏|心慌|心悸/,/\b(heart|palpitations?)\b/i,[3],[],'chest'],
+    ['chest','胸口','chest',/胸/,/\bchest\b/i,[],[4],'chest'],
+    ['ribs','两胁','ribs or sides',/胁|肋/,/\b(ribs?|flanks?)\b/i,[4],[3,9],'gen'],
+    ['stomach','胃','stomach',/胃/,/\bstomach\b/i,[4],[7],'belly'],
+    ['belly','肚子','belly',/肚子|腹/,/\b(belly|abdomen|abdominal|tummy)\b/i,[5],[1],'belly'],
+    ['waist','腰','lower back',/腰/,/\b(lower back|waist|lumbar)\b/i,[],[10],'gen'],
+    ['back','后背','back',/后背|背部|脊|背(疼|痛|酸|僵|发紧|不舒服)/,/\bback ?(pain|ache)|\bbackache\b|\bmy (upper |whole )?back\b|\bspine\b/i,[],[7],'gen'],
+    ['foot','脚','feet',/脚|足|踝/,/\b(foot|feet|ankles?|heels?)\b/i,[9],[1,11],'leg'],
+    ['leg','腿','legs',/腿|膝/,/\b(legs?|thighs?|knees?)\b/i,[7],[10,2],'leg'],
+    ['skin','皮肤','skin',/皮肤|身上痒/,/\b(skin|rash)\b/i,[],[4],'gen']
+  ];
+  var WHY_ZH=/为何|为什么|为啥|怎么会|怎么就|咋会|咋就|咋回事|怎么回事|什么原因|啥原因|何故/, WHY_EN=/\bwhy\b|how come|what(?:'s| is| was)? ?(?:the )?(?:reason|cause)\b|what caused/i;
+  var PAIN_ZH=/疼|痛|酸|麻|胀|不舒服|难受|抽筋|发紧|发僵|僵硬|痒|肿|不适|晕/, PAIN_EN=/pain|hurt|ache|aching|sore|numb|stiff|cramp|itch|swollen|swelling|throb|uncomfortable|dizzy|migraine|palpitat/i;
+  var LOSS_ZH=/(丢|弄丢|不见|被偷|被盗|被扒|掉了).{0,6}(钱包|钱|手机|钥匙|包|卡|证件|东西|首饰|戒指|耳机|伞)|(钱包|钱|手机|钥匙|包|卡|证件|东西|首饰|戒指).{0,4}(丢|不见|被偷|被盗|没了)|破财|罚款|被罚|赔钱|亏钱/;
+  var LOSS_EN=/\b(lose|lost|losing|misplaced?|stolen|robbed|pickpocketed|fined)\b.{0,30}\b(wallet|purse|money|phone|keys?|bag|card|ring|cash|passport)\b|\b(wallet|purse|money|phone|keys?|bag|card|cash|passport)\b.{0,24}\b(lost|stolen|missing|gone)\b|\bgot (a )?(fine|parking ticket)\b|\blost money\b/i;
+  var QUAR_ZH=/吵架|吵了|吵起来|争吵|拌嘴|闹矛盾|冷战|闹别扭|闹翻|吵/, QUAR_EN=/\b(argu(e|ed|ing|ment)|fight|fought|fighting|quarrel(l?ed)?|had a row|yell(ed)?|snapp?ed|bicker(ed|ing)?)\b/i;
+  var MATE_ZH=/老公|老婆|丈夫|妻子|先生|太太|媳妇|男友|女友|男朋友|女朋友|对象|爱人|伴侣|另一半/, MATE_EN=/\b(husband|wife|boyfriend|girlfriend|partner|spouse|fianc[eé]e?)\b/i;
+  var YEST=/昨天|昨晚|昨日|昨夜|yesterday|last night/i;
+  function isZh(t){ return /[一-鿿]/.test(t); }
+  function clean(t){ return t.replace(/骨头|舌头|指头|枕头|石头|拳头|木头|码头|罐头|念头|头发|头皮屑|头像|头条|开头|回头|头一|头两|手机|手术|手续|手表|背包|背景|背后说/g,'□'); }
+
+  /* 认问题：不是这三类「为什么」就返回 null，原来的路一步不改 */
+  function parse(text){
+    var t=''+(text||''); if(!t) return null; var zh=isZh(t);
+    if(!(zh?WHY_ZH:WHY_EN).test(t)) return null;
+    if((zh?LOSS_ZH:LOSS_EN).test(t)) return {kind:'loss', cat:'lost', yest:YEST.test(t)};
+    if((zh?QUAR_ZH:QUAR_EN).test(t)){ var mate=(zh?MATE_ZH:MATE_EN).test(t); return {kind:'quarrel', cat:mate?'love':'career', mate:mate, yest:YEST.test(t)}; }
+    if((zh?PAIN_ZH:PAIN_EN).test(t)){ var c=zh?clean(t):t;
+      for(var i=0;i<PARTS.length;i++){ if((zh?PARTS[i][3]:PARTS[i][4]).test(c)) return {kind:'body', cat:'health', part:PARTS[i], yest:YEST.test(t), side:(zh?/左|右/:/\b(left|right)\b/i).test(t)}; } }
+    return null;
+  }
+
+  function dayOf(off){
+    try{ if(window.__mx266test && window.__mx266test.day) return window.__mx266test.day; }catch(e){}
+    var d=new Date(Date.now()+(off||0)*86400000), y=d.getFullYear(), m=d.getMonth()+1, dd=d.getDate(), hh=d.getHours();
+    try{ if(typeof zcSolarNow==='function'){ var s=zcSolarNow(d); y=s.y; m=s.m; dd=s.d; hh=s.hh; } }catch(e){}
+    var g=null; try{ g=dayGZidx(y,m,dd); }catch(e){ return null; }
+    var ds=g[0], db=g[1]; if(hh>=23){ ds=(ds+1)%10; db=(db+1)%12; }
+    return {ds:ds, db:db};
+  }
+  function natal(){
+    try{ if(window.__mx266test && window.__mx266test.natal) return window.__mx266test.natal; }catch(e){}
+    try{ var c=(typeof chart!=='undefined')?chart:null; if(!c||!c.P) return null;
+      return {S:c.P.map(function(p){return p[1];}), B:c.P.map(function(p){return p[2];}), dm:c.P[2][1], db:c.P[2][2], male:c.male!==false}; }catch(e){ return null; }
+  }
+  function xiji(){
+    try{ if(window.__mx266test && window.__mx266test.x) return window.__mx266test.x; }catch(e){}
+    try{ var x=xiJiCalc(); return {xi:x.xi, ji:x.ji}; }catch(e){ return null; }
+  }
+  function other(){ try{ return !!(typeof window.mx260For==='function' && window.mx260For()); }catch(e){ return false; } }
+  function god(dm,s){ var de=SEL[dm], oe=SEL[s], sp=dm%2===s%2; if(oe===de) return sp?0:1; if((de+1)%5===oe) return sp?2:3; if(KE[de]===oe) return sp?4:5; if(KE[oe]===de) return sp?6:7; return sp?8:9; }
+  function sN(i,zh){ return zh?('「'+SZ[i]+'」'):SN[i]; }
+  function bN(i,zh){ return zh?('「'+BZ[i]+'」'):BN[i]; }
+  function dN(d,zh,y){ return zh?((y?'昨天':'今天')+'（'+SZ[d.ds]+BZ[d.db]+'日）'):((y?'yesterday':'today')+' ('+SN[d.ds]+'-'+BN[d.db]+' day)'); }
+
+  /* ---------- 身体 ---------- */
+  function body(p, d, n, x, oth){
+    var S=p.part[5], B=p.part[6], hit=null, i;
+    if(S.indexOf(d.ds)>=0) hit={lv:'A', t:'s', sym:d.ds};
+    else if(B.indexOf(d.db)>=0) hit={lv:'A', t:'b', sym:d.db};
+    if(!hit && n && !oth){
+      for(i=0;i<4 && !hit;i++){ if(S.indexOf(n.S[i])>=0 && KE[SEL[d.ds]]===SEL[n.S[i]]) hit={lv:'B', t:'s', sym:n.S[i]}; }
+      for(i=0;i<4 && !hit;i++){ if(B.indexOf(n.B[i])>=0 && (d.db+6)%12===n.B[i]) hit={lv:'B', t:'b', sym:n.B[i]}; }
+    }
+    if(!hit && x && !oth){   /* 五行喜忌：当天天干这一行是忌神，又正克这个部位的本行（本行＝口诀里排第一的那个字的五行） */
+      var pe=S.length?SEL[S[0]]:BEL[B[0]], de=SEL[d.ds];
+      if(KE[de]===pe && x.ji.has(de)) hit={lv:'C', de:de, pe:pe};
+    }
+    return hit;
+  }
+  var SAFE={
+    arm:['手臂或胸口疼，同时胸闷、出汗、气短，请马上就医。','Arm or chest pain together with chest tightness, sweating or shortness of breath: get medical help right away.'],
+    chest:['胸口疼或发闷，同时出汗、气短，或疼到手臂、下巴，请马上就医。','Chest pain or pressure with sweating, shortness of breath, or pain spreading to the arm or jaw: get medical help right away.'],
+    head:['突然、剧烈的头痛，或同时说话不清、手脚无力，请马上就医。','A sudden, severe headache, or one with slurred speech or weakness in an arm or leg: get medical help right away.'],
+    belly:['肚子剧烈疼痛、呕血或黑便，请马上就医。','Severe belly pain, vomiting blood or black stools: get medical help right away.'],
+    leg:['一侧小腿又肿又痛，或走不了路，请尽快就医。','One calf that is swollen and painful, or being unable to walk: see a doctor promptly.'],
+    gen:['','']
+  };
+  function safeHTML(flag, zh){
+    var a=SAFE[flag]||SAFE.gen, g=zh?'这是传统上的对应说法，不是诊断。持续不好、越来越重的，请去看医生。':'This is a traditional correspondence, not a diagnosis. If it lasts or gets worse, see a doctor.';
+    return '<div data-mx266="safe" style="font-size:.82em;margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(201,111,74,.10);border:1px solid rgba(201,111,74,.30);line-height:1.6">'+(a[zh?0:1]?('<b style="color:inherit">⚠ '+a[zh?0:1]+'</b><br>'):'')+g+'</div>';
+  }
+  function bodyAns(p, d, n, x, oth, zh){
+    var h=body(p,d,n,x,oth), nm=zh?p.part[1]:p.part[2], D=dN(d,zh,p.yest), head, sub, task, col='#B8862E';
+    var syms=p.part[5].map(function(s){return sN(s,zh);}).concat(p.part[6].map(function(b){return bN(b,zh);})).join(zh?'、':', ');
+    if(h && h.lv==='A'){
+      var sy=h.t==='s'?sN(h.sym,zh):bN(h.sym,zh), el=h.t==='s'?SEL[h.sym]:BEL[h.sym];
+      head=zh?('对得上：'+D+'的'+sy+'，在传统上正对应'+nm+'。'):('It lines up: '+D+' carries '+sy+', which the old mnemonic ties to the '+nm+'.');
+      sub=zh?'按《三命通会》的口诀，当天的干支落在哪个字，哪个字管的部位就容易被引动。':'In the old San Ming Tong Hui mnemonic, each stem and branch governs a part of the body; the part governed by the day\'s own stem or branch is the one most easily stirred.';
+      if(x && !oth && x.ji.has(el)) sub+=zh?(ELZ[el]+'又是你命局的忌神，所以更容易有感觉。'):(' '+ELE[el]+' is also an adverse element in your chart, so you are more likely to feel it.');
+    } else if(h && h.lv==='B'){
+      var by=h.t==='s'?sN(d.ds,zh):bN(d.db,zh), s2=h.t==='s'?sN(h.sym,zh):bN(h.sym,zh), verb=zh?(h.t==='s'?'克':'冲'):(h.t==='s'?'controls':'clashes with');
+      head=zh?('对得上：'+D+'的'+by+verb+'你命里的'+s2+'，'+s2+'在传统上对应'+nm+'。'):('It lines up: '+D+', '+by+' '+verb+' the '+s2+' in your chart, and '+s2+' is tied to the '+nm+'.');
+      sub=zh?'古书讲“受亏主病”：命里哪个字被当天的干支克到、冲到，它管的部位就容易不舒服。':'The old texts say the part that is "injured" is the part that complains: when the day controls or clashes with a stem or branch in your chart, the area it governs tends to act up.';
+      var e2=h.t==='s'?SEL[d.ds]:BEL[d.db]; if(x && x.ji.has(e2)) sub+=zh?(ELZ[e2]+'又是你命局的忌神，分量更重一些。'):(' '+ELE[e2]+' is also an adverse element in your chart, which adds weight.');
+    } else if(h && h.lv==='C'){
+      head=zh?('对得上一部分：'+D+'天干属'+ELZ[h.de]+'，'+ELZ[h.de]+'克'+ELZ[h.pe]+'，'+nm+'在传统上归'+ELZ[h.pe]+'。'):('It partly lines up: the stem of '+D+' is '+ELE[h.de]+', '+ELE[h.de]+' controls '+ELE[h.pe]+', and '+ELE[h.pe]+' is the element of the '+nm+'.');
+      sub=zh?(ELZ[h.de]+'是你命局的忌神，忌神当值的日子，它克的那一行管的部位容易有感觉。这是按五行喜忌看的，比当天干支直接落在那个字上要轻。'):(ELE[h.de]+' is an adverse element in your chart; on a day it rules, the part governed by the element it controls tends to complain. This goes by the five elements, so it is lighter than a direct match.');
+    } else {
+      col='#7c8b84';
+      head=zh?('对不上：从'+D+'的干支看，并不指向'+nm+'。'):('It does not line up: the stem and branch of '+D+' do not point to the '+nm+'.');
+      sub=zh?('传统上'+nm+'对应的是'+syms+'。'+(p.yest?'昨天':'今天')+'的干支没有落在这些字上'+(oth?'':'，也没有冲克到你命里的这些字')+'。按这套对应，这一次和日子的关系不大，不妨先从休息、饮食、劳累这些眼前的原因想一想。'):('Traditionally the signs for the '+nm+' are '+syms+'. The day does not land on any of them'+(oth?'':', and does not control or clash with any of them in your chart')+'. By this tradition the day has little to do with it this time; think first of rest, food and tiredness.');
+    }
+    if(p.side) sub+=zh?(p.part[0]==='arm'?'口诀只说“左右二膊是辰申”，没有分哪一边，这里也不分左右。':'传统口诀不分左右，这里也不分。'):' The old mnemonic does not tell left from right, so neither does this reading.';
+    if(oth) sub+=zh?'（替别人问：没有对方的命盘，只按当天的干支看。）':' (Asked for someone else: without their chart, only the day itself is read.)';
+    task=h?(zh?'今天让这个地方多歇一歇，别硬撑，早点休息。':'Give that area a rest today, do not push through it, and turn in early.'):(zh?'先歇一歇，留意它什么时候加重、什么时候缓解。':'Rest it, and notice when it gets worse and when it eases.');
+    return {head:head, sub:sub, task:task, col:col, hit:h?h.lv:'', extraHTML:safeHTML(p.part[7],zh), labelTopic:zh?'身体':'Body'};
+  }
+
+  /* ---------- 丢东西 / 破财 ---------- */
+  function lossAns(p, d, n, x, oth, zh){
+    var D=dN(d,zh,p.yest), head, sub, task, col='#B8862E', hit='';
+    if(!n || oth){ col='#7c8b84';
+      head=zh?'这类问题要对着本人的命盘看。':'This kind of question has to be read against the person\'s own chart.';
+      sub=zh?(oth?'替别人问的时候没有对方的命盘，说不了是不是日子的缘故。':'先在「今天」页填好出生时间，再来问。'):(oth?'When asking for someone else there is no chart of theirs to read, so the day cannot be blamed or cleared.':'Enter your birth details on the Today tab first, then ask again.');
+      return {head:head, sub:sub, task:zh?'回想一下最后一次用它是在哪里，顺着路线找一遍。':'Think back to where you last used it and retrace the route.', col:col, hit:'', labelTopic:zh?'丢东西':'A loss'}; }
+    var g=god(n.dm,d.ds), gb=god(n.dm,BM[d.db]), i, cb=-1;
+    for(i=0;i<4;i++){ var gg=god(n.dm,BM[n.B[i]]); if((gg===4||gg===5) && (d.db+6)%12===n.B[i]){ cb=n.B[i]; break; } }
+    if(g===0||g===1){ hit='A';
+      head=zh?('对得上：'+D+'对你是'+GODZ[g]+'日。'):('It lines up: '+D+' is a '+GODE[g]+' day for you.');
+      sub=zh?('当天的天干'+sN(d.ds,true)+'和你的日主同属'+ELZ[SEL[n.dm]]+'，十神叫'+GODZ[g]+'。传统上比肩、劫财主分财、夺财，钱和随身的东西容易散出去。'):('The day stem '+SN[d.ds]+' is the same element as your Day Master ('+ELE[SEL[n.dm]]+'). In the tradition, Peer and Rob Wealth days are when money and belongings tend to slip away.');
+    } else if(cb>=0){ hit='B';
+      head=zh?('对得上：'+D+'的'+bN(d.db,true)+'冲你命里的'+bN(cb,true)+'，'+bN(cb,true)+'里藏着你的财星。'):('It lines up: '+D+', '+BN[d.db]+' clashes with '+BN[cb]+' in your chart, and '+BN[cb]+' holds your Wealth star.');
+      sub=zh?'财星所在的字被冲，传统上主财物有动、有失。':'When the branch that holds the Wealth star is clashed, tradition reads money or belongings on the move.';
+    } else if(gb===0||gb===1){ hit='B';
+      head=zh?('对得上一部分：'+D+'的地支'+bN(d.db,true)+'，对你是'+GODZ[gb]+'。'):('It partly lines up: the day branch '+BN[d.db]+' is '+GODE[gb]+' for you.');
+      sub=zh?'比肩、劫财在地支，传统上也主分财，只是比落在天干上轻。':'Peer or Rob Wealth on the branch also reads as money slipping away, more lightly than on the stem.';
+    } else { col='#7c8b84';
+      head=zh?('对不上：'+D+'对你不是比肩、劫财日，也没有冲到你命里的财星。'):('It does not line up: '+D+' is not a Peer or Rob Wealth day for you, and nothing clashes with your Wealth star.');
+      sub=zh?'从当天的干支看，不指向破财；这一次多半只是一时疏忽。':'The day does not point to a loss; this time it was most likely a moment of inattention.';
+    }
+    task=hit?(zh?'今天贵重的东西随手收好，大额付款、借钱的事缓一天。':'Keep valuables close today, and put off large payments or lending by a day.'):(zh?'回想一下最后一次用它是在哪里，顺着路线找一遍。':'Think back to where you last used it and retrace the route.');
+    return {head:head, sub:sub, task:task, col:col, hit:hit, labelTopic:zh?'丢东西':'A loss'};
+  }
+
+  /* ---------- 口角 ---------- */
+  function quarAns(p, d, n, x, oth, zh){
+    var D=dN(d,zh,p.yest), head, sub, task, col='#B8862E', hit='';
+    if(!n || oth){ col='#7c8b84';
+      head=zh?'这类问题要对着本人的命盘看。':'This kind of question has to be read against the person\'s own chart.';
+      sub=zh?(oth?'替别人问的时候没有对方的命盘，说不了是不是日子的缘故。':'先在「今天」页填好出生时间，再来问。'):(oth?'When asking for someone else there is no chart of theirs to read.':'Enter your birth details on the Today tab first, then ask again.');
+      return {head:head, sub:sub, task:zh?'等两边都缓下来，把各自在意的那一点说清楚。':'Wait until you have both cooled down, then say plainly what each of you cares about.', col:col, hit:'', labelTopic:zh?'口角':'An argument'}; }
+    var g=god(n.dm,d.ds);
+    if((d.db+6)%12===n.db){ hit='A';
+      head=zh?('对得上：'+D+'的'+bN(d.db,true)+'冲你的日支'+bN(n.db,true)+'。'):('It lines up: '+D+', '+BN[d.db]+' clashes with your day branch '+BN[n.db]+'.');
+      sub=zh?('日支是自己坐下的位置，传统上也叫夫妻宫。被冲的日子坐不住，'+(p.mate?'和另一半':'和身边的人')+'容易起口角。'):('The day branch is your own seat, traditionally also the spouse palace. On a day that clashes with it you are unsettled, and words with '+(p.mate?'your partner':'the people close to you')+' come easily.');
+    } else if(g===3){ hit='A';
+      head=zh?('对得上：'+D+'对你是伤官日。'):('It lines up: '+D+' is a Hurting Officer (Shang Guan) day for you.');
+      sub=zh?('伤官在传统上主口舌，话容易说重。'+((p.mate&&!n.male)?'对女命来说，伤官还克代表丈夫的官星。':'')):('Hurting Officer is the star of sharp words; things get said more harshly than meant.'+((p.mate&&!n.male)?' In a woman\'s chart it also presses on the Officer star that stands for the husband.':''));
+    } else if(g===6){ hit='A';
+      head=zh?('对得上：'+D+'对你是七杀日。'):('It lines up: '+D+' is a Seven Killings (Qi Sha) day for you.');
+      sub=zh?'七杀主压力和顶撞，火气容易上来。':'Seven Killings brings pressure and pushback; tempers rise easily.';
+    } else if(p.mate && n.male && (g===0||g===1)){ hit='B';
+      head=zh?('对得上一部分：'+D+'对你是'+GODZ[g]+'日。'):('It partly lines up: '+D+' is a '+GODE[g]+' day for you.');
+      sub=zh?'对男命来说，比肩、劫财克代表妻子的财星，这样的日子容易和另一半较劲。':'In a man\'s chart, Peer and Rob Wealth press on the Wealth star that stands for the wife; on such days it is easy to lock horns with her.';
+    } else { col='#7c8b84';
+      head=zh?('对不上：'+D+'没有冲到你的日支，对你也不是伤官、七杀日。'):('It does not line up: '+D+' does not clash with your day branch, and is not a Hurting Officer or Seven Killings day for you.');
+      sub=zh?'从当天的干支看，不指向口角；这一次多半是事情本身赶上了。':'The day does not point to an argument; this time it was most likely about the matter itself.';
+    }
+    task=hit?(zh?'今天先不争输赢，要紧的话留到明天再说。':'Do not try to win today; keep the important words for tomorrow.'):(zh?'等两边都缓下来，把各自在意的那一点说清楚。':'Wait until you have both cooled down, then say plainly what each of you cares about.');
+    return {head:head, sub:sub, task:task, col:col, hit:hit, labelTopic:zh?'口角':'An argument'};
+  }
+
+  function answer(q, zh){
+    var p=parse(q); if(!p) return null;
+    var d=dayOf(p.yest?-1:0); if(!d) return null;
+    var n=natal(), x=xiji(), oth=other(), a;
+    if(p.kind==='body') a=bodyAns(p,d,n,x,oth,zh); else if(p.kind==='loss') a=lossAns(p,d,n,x,oth,zh); else a=quarAns(p,d,n,x,oth,zh);
+    a.tier=1; a.labelInt=zh?'为什么':'Why'; a.kind=p.kind; a.part=p.part?p.part[0]:''; a.day=[d.ds,d.db];
+    a.foot=zh?'下面是今天这一课的盘面，供对照 · 传统说法，不是定论':'Below is today\'s cast, for comparison · a traditional reading, not a verdict';
+    return a;
+  }
+  window.__mx266={parse:parse, answer:answer, PARTS:PARTS};
+  window.__mx266build=function(r,q,cls,zh){ try{ if(!q) return null; return answer(q, zh); }catch(e){ try{ console.warn('mx266',e); }catch(_){} return null; } };
+
+  /* 分类：这三类「为什么」给它一个引擎认得的类别，课照常起；拒答（轻生、寿命等）照旧优先 */
+  function boot(){
+    if(typeof window.zcClassify!=='function' || !window.zcClassify.__mx251){ return setTimeout(boot,200); }
+    if(window.zcClassify.__mx266) return;
+    var _o=window.zcClassify;
+    var w=function(text){
+      var r=null; try{ r=_o.apply(this,arguments); }catch(e){}
+      try{ if(!r && window._zcQrefuse) return r; var p=parse(''+(text||'')); if(!p) return r;
+        var n={cat:p.cat, topic:'why_'+p.kind, intent:'为何', scope:'day', via:'mx266'};
+        window._zcQintent=n.intent; window._zcQtopic=n.topic; window._zcQtext=''+text; window._zcQscope='day';
+        return n;
+      }catch(e){ return r; }
+    };
+    for(var k in _o){ if(/^__/.test(k)) try{ w[k]=_o[k]; }catch(e){} }
+    w.__mx266=1; window.zcClassify=w; try{ zcClassify=w; }catch(e){}
+  }
+  boot();
+})();
+</script>
 <script>/* __mx264 (2026-12-13 网页版)：「账号（可选）」那张卡挪到正题后面，免得一进来以为要先注册；从「我的」里点「账号（可选）」时能稳定看到它。卡片本身没动。 */
 (function(){function mv(){try{var p=document.getElementById('mx198'),s3=document.getElementById('step3');if(p&&s3&&s3.parentNode&&s3.nextSibling!==p){s3.parentNode.insertBefore(p,s3.nextSibling);}}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mv);else mv();
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('[id^="mx203t_"]'):null;if(t)window.__mx264prof=false;var r=e.target&&e.target.closest?e.target.closest('#mx203rProf'):null;if(r){[450,1100].forEach(function(ms){setTimeout(function(){try{var p=document.getElementById('mx198');if(p&&window.__mx264prof){p.style.display='';p.scrollIntoView({block:'start'});}}catch(_){}} ,ms);});}}catch(_){}} ,true);})();</script>
+<script>/* === MX267 (2026-12-28 网页版)：大运逐年展开 + 灾祸 1–10 评级 + 胎元/命宫/身宫 ===
+   只加不改：不碰喜忌、排盘、原断语引擎；流年应期直接调用 MangpaiZhiduan。评级是规则累加分，不是概率。 */
+(function(){
+  if(window.__mx267) return; window.__mx267=1;
+  var S='甲乙丙丁戊己庚辛壬癸',B='子丑寅卯辰巳午未申酉戌亥';
+  var SS=['比肩','劫财','食神','伤官','偏财','正财','七杀','正官','偏印','正印'],
+      SSE=['Peer','Rival','Artist','Maverick','Windfall','Salary','Pressure','Officer','Owl','Mentor'];
+  function zh(){ try{ return lang!=='en'; }catch(e){ return true; } }
+  function L(a,b){ return zh()?a:b; }
+  var OV={}; function v7(e){ return OV[e]!==undefined?OV[e]:vE(e); }   /* 看完印的真假以后，可改写某一行的喜忌（只在本卡片内） */
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function m12(n){ return ((n%12)+12)%12; } function m10(n){ return ((n%10)+10)%10; }
+  function ysb(y){ return [m10(y-4),m12(y-4)]; }
+  function ke(a,b){ return (SE[a]+2)%5===SE[b]; }               /* 天干 a 克 b */
+  function sha(a,b){ return ke(a,b)&&a%2===b%2; }
+  function ch(a,b){ return m12(a-b)===6; }
+  function he(a,b){ var s=a+b; return a!==b&&(s===1||s===13); }
+  function chuan(a,b){ var s=a+b; return s===7||s===19; }
+  function ganhe(a,b){ return Math.abs(a-b)===5; }
+  var YANGREN={0:3,1:2,2:6,3:5,4:6,5:5,6:9,7:8,8:0,9:11};
+  function grp3(b){ return b%4; }                                /* 0 申子辰 1 巳酉丑 2 寅午戌 3 亥卯未 */
+  var YIMA=[2,11,8,5], JIESHA=[5,2,11,8], WANGSHEN=[11,8,5,2];
+  var GUIREN={0:[1,7],4:[1,7],6:[1,7],1:[0,8],5:[0,8],2:[11,9],3:[11,9],8:[3,5],9:[3,5],7:[2,6]};
+  var MU=[7,10,10,1,4];                                         /* 木未 火戌 土戌 金丑 水辰 */
+  var PZ=['年柱','月柱','日柱','时柱'],PE=['year pillar','month pillar','day pillar','hour pillar'];
+
+  /* ── 十类灾：名称、说人话、怎么防 ── */
+  var CAT={
+   blood:{z:'血光外伤',e:'Injury and cuts',m:['刀伤、摔伤、骨折、见血的事。','Cuts, falls, fractures — anything that draws blood.'],f:['刀具、梯子、电动工具、对抗性运动都收着点；喝了酒不逞强。民间的老办法是主动去洗牙、献血，叫“先见小红”。','Go easy with blades, ladders, power tools and contact sport; no showing off after drinks. The folk remedy is to “show a little red first”: a dental cleaning or giving blood.']},
+   road:{z:'车祸出行',e:'Road and travel',m:['开车、骑车、赶路时出事，或行程大乱。','Trouble while driving, riding or rushing; trips that fall apart.'],f:['不开夜车、不疲劳开车，系好安全带；车险续上，刹车轮胎先查一遍；出远门多留半天。','No tired or late-night driving, belt on, insurance current, brakes and tires checked; leave half a day of slack on trips.']},
+   ill:{z:'大病手术',e:'Illness and surgery',m:['感染、发炎、旧病翻出来，重的要住院、动手术。','Infection, inflammation, an old problem flaring; at worst a hospital stay or operation.'],f:['年初就去做一次体检，别拖到难受了才去。','Get a check-up early in the year rather than waiting until it hurts.']},
+   law:{z:'官司牢狱',e:'Lawsuits and the law',m:['打官司、被罚、被查，严重的会失去自由。','Lawsuits, fines, investigations; at worst, loss of freedom.'],f:['不替人担保、不签看不懂的字、不碰灰色的钱；税和证件按时办；真有事先找律师。民间讲“破财免灾”，这一年主动捐一点、花在该花的地方。','No co-signing, no papers you don’t understand, no grey money; taxes and permits on time; if it starts, call a lawyer first. The folk saying is “spend to avert”: give a little to charity this year.']},
+   money:{z:'破财被骗',e:'Money loss and scams',m:['亏钱、被骗、借出去要不回来。','Losses, scams, loans that never come back.'],f:['不加杠杆、不合伙、不借大钱；超过一个月收入的决定，放三天再定。该花的主动花：修车、看牙、给家人，花出去就算应过了。','No leverage, no new partnerships, no big loans; anything over a month’s income waits three days. Spend on purpose instead: car repairs, the dentist, family.']},
+   people:{z:'小人口舌',e:'Backstabbers and quarrels',m:['被人背后说、被抢功、跟熟人翻脸。','Talk behind your back, stolen credit, falling out with people you know.'],f:['重要的话留文字；少传话、少评价人；吵起来先走开。','Put important things in writing; don’t pass on gossip; when it heats up, walk away.']},
+   love:{z:'感情婚变',e:'Breakups and marriage',m:['大吵、冷战、第三个人出现，严重的会分开。','Big fights, silence, a third person; at worst, a split.'],f:['不在气头上说分手；钱和家务摊开讲；这一年尽量别长期分居。','Don’t say “it’s over” while angry; put money and chores on the table; avoid long stretches apart.']},
+   kin:{z:'长辈家人',e:'Elders and family',m:['父母长辈身体有大关，或家里要办事。','A serious health turn for a parent or elder, or a family crisis.'],f:['带老人做一次体检，常回去看看，家里的钥匙、证件、电话放在大家都知道的地方。','Take elders for a check-up, visit often, and keep keys, papers and phone numbers where everyone can find them.']},
+   job:{z:'丢职失业',e:'Losing work',m:['被裁、被降、跟上司闹翻，生意断了来路。','Layoffs, demotion, a clash with the boss, a business losing its source.'],f:['没有下家不裸辞；留半年生活费；提前把简历和客户名单整理好。','Don’t quit without the next thing; keep six months of expenses; have your résumé and client list ready.']},
+   fire:{z:'水火之险',e:'Fire and water',m:['火灾、烫伤、触电、溺水、家里漏水。','Fire, burns, electric shock, drowning, leaks at home.'],f:['换掉老插座，装好烟雾报警器；不去没有救生员的水域；出门关火关水。','Replace old sockets, fit a smoke alarm; swim only where there’s a lifeguard; stove and taps off before you leave.']}
+  };
+  /* 二十二岁前，“丢职”说成学业 */
+  var STUDY={z:'学业变动',e:'School changes',m:['转学、换专业、考试失手，或跟老师闹僵。','A change of school or major, an exam that slips, friction with a teacher.'],f:['重要考试多留一手，志愿和申请早准备；换学校换专业先跟家里商量。','Keep a backup for big exams, start applications early, and talk to family before changing school or major.']};
+  function cat(k,d){ return k==='job'&&d.age<22?STUDY:CAT[k]; }
+  var ORDER=['blood','road','ill','law','money','people','love','kin','job','fire'];
+  var ORGAN=[['肝胆、筋骨、手脚','liver, gallbladder, tendons and limbs'],['心脏、血压、眼睛','heart, blood pressure and eyes'],['脾胃、消化','stomach and digestion'],['喉咙、扁桃体、肺、皮肤、大肠','throat, tonsils, lungs, skin and bowel'],['肾、泌尿、妇科或男科、耳朵','kidneys, urinary and reproductive system, ears']];
+
+  /* ── 流年主题：十神 × 顺逆；[zh顺, zh逆, en顺, en逆] ── */
+  var TH=[
+   ['有人搭把手，靠自己也立得住，适合自立门户','同行抢食，朋友借钱，花钱比挣钱快','Friends lend a hand and you stand on your own feet; good for going independent','Rivals at your table, friends who borrow; money leaves faster than it comes'],
+   ['敢冲敢抢，有胆量拿下别人不敢碰的事','劫财当头，合伙散、钱被分走，感情也容易被插足','Nerve pays; you take what others won’t touch','Money gets split, partnerships break, and someone may step into your relationship'],
+   ['吃得香睡得好，手艺和作品能换钱，也利添丁','想得美做得少，懒散，容易在吃喝玩乐上花掉','You eat and sleep well, craft turns into income, good for children too','More dreaming than doing; comfort eats the budget'],
+   ['才华冒头，说话有人听，敢突破就能出名','嘴快惹事，跟上司和规矩对着干，官非口舌都从嘴里来','Talent shows and people listen; breaking a rule can make your name','A fast mouth makes trouble with bosses and rules; quarrels start with words'],
+   ['外快和机会多，人缘旺，适合做买卖','钱来得快去得更快，贪一口就亏，男命还要防烂桃花','Side income, openings and charm; a year to trade','Fast money leaves faster; greed costs, and flings cost more'],
+   ['正路来钱，工资、房子、婚事都往实处走','为钱奔波，钱压着人，跟长辈也容易因为钱不痛快','Honest money: pay, a home, a wedding become real','Running after money; it weighs on you and strains things with elders'],
+   ['压力变权力，敢扛硬仗就能上位','压力扑身，小人、病痛、意外都挑这一年来','Pressure turns into power; take the hard job and move up','Pressure lands on you: enemies, illness and accidents favor a year like this'],
+   ['升职、考证、有名分，做事有贵人撑腰','规矩压人，上面盯得紧，文件和官面上的事要小心','Promotion, exams, a title; someone upstairs backs you','Rules press and you’re being watched; careful with paperwork and officials'],
+   ['偏门手艺、玄学、研究有进步，暗中有人帮','心里闷、多疑、睡不好，计划容易半路断掉','Unusual skills and study deepen; quiet help arrives','Low mood, suspicion, poor sleep; plans break off halfway'],
+   ['有长辈疼，学习、买房、签约都顺','靠别人靠惯了，拖拉，事情卡在手续上','Elders help; study, property and contracts go smoothly','Leaning on others too long; everything stalls in paperwork']];
+
+  /* ── 命宫推流年：从命宫顺数到流年 ── */
+  var MS=[
+   {z:'太岁',e:'the Year Lord',t:['凡事低调，别顶着来','keep your head down'],p:{people:1}},
+   {z:'太阳',e:'the Sun',t:['有人照应，男命更得力','someone looks out for you, men most of all'],g:1},
+   {z:'驿马',e:'the Horse',t:['走动多，搬家出差换环境','moves, trips, a change of place'],p:{road:1}},
+   {z:'太阴',e:'the Moon',t:['暗中牵扯，防小纠缠','small entanglements behind the scenes'],p:{people:1}},
+   {z:'五鬼',e:'Five Ghosts',t:['小人暗害，话别说满','someone works against you quietly'],p:{people:2}},
+   {z:'小耗',e:'Small Drain',t:['花钱如流水，多半花在喜事上','money goes out, often on happy things'],p:{money:1}},
+   {z:'大耗',e:'Great Drain',t:['大破财，也防见血','a big loss; watch for injury too'],p:{money:2,blood:1}},
+   {z:'紫微',e:'the Purple Star',t:['大喜，添人进口','great joy, an addition to the family'],g:3},
+   {z:'白虎',e:'White Tiger',t:['血光、长辈身体两头防','guard against injury, and mind the elders'],p:{blood:2,kin:1}},
+   {z:'天德',e:'Heavenly Virtue',t:['升迁发财，逢凶有救','promotion, money, rescue in trouble'],g:3},
+   {z:'天狗',e:'the Sky Dog',t:['口舌官非，少管闲事','quarrels and disputes; stay out of other people’s business'],p:{people:1,law:1}},
+   {z:'百越',e:'the Wanderer',t:['桃花多，已有伴的要稳住','attraction in the air; couples hold steady'],p:{love:1}}];
+  /* ── 串宫压运十二神：流年支起太岁；年柱春、月柱夏、日柱秋、时柱冬，天干管前半段，地支管后半段 ── */
+  var SG=[2,3,5,6,10,1,8,9,11,0];
+  var CG=[['太岁','Year Lord',-1,'压力当头，低调做事','pressure from above; stay low'],['青龙','Green Dragon',1,'喜事、考试、文书顺','good news, exams, paperwork'],['丧门','Mourner',-1,'老人身体和小破财','elders’ health, small losses'],['六合','Harmony',1,'人缘好，利合作求财','people come together; good for deals'],['官符','Officer’s Seal',0,'名分和文件的事，按规矩办','titles and papers; go by the book'],['小耗','Small Drain',-1,'零碎花钱，别乱买','small leaks; don’t splurge'],['大耗','Great Drain',-2,'大笔开销，防破财','a big expense or loss'],['朱雀','Red Bird',-1,'口舌是非，少说两句','arguments; say less'],['白虎','White Tiger',-2,'防见血、防急躁','injury and temper'],['贵神','Noble One',1,'有贵人，托人办事成','a helper; ask and it gets done'],['吊客','Condoler',-1,'心里闷，家里事多','low mood, family matters'],['病符','Illness Tag',-1,'身体不舒服，早睡早查','feeling unwell; rest and check early']];
+  var SEA=[['春','2–4 月','Spring','Feb–Apr'],['夏','5–7 月','Summer','May–Jul'],['秋','8–10 月','Autumn','Aug–Oct'],['冬','11–1 月','Winter','Nov–Jan']];
+  function seasons(b,lb){ return b.P.map(function(p){ return [m12(SG[p[0]]-lb),m12(p[1]-lb)]; }); }
+  /* ── 九星照命（虚岁除以九） ── */
+  var N9=[['罗睺','Rahu',-1,'口舌眼疾，说话留三分','quarrels and tired eyes; hold back a little'],['土星','Saturn',0,'上半年防小人，入秋就好','watch for false friends early on; clears by autumn'],['水星','Mercury',1,'财源活，防桃花口舌','money flows; mind gossip and flirtation'],['金星','Venus',-1,'好事多磨，防见血','delays; careful with sharp things'],['太阳','Sun',1,'万事吉，利远行添丁，女命略逊','bright year for travel and family; a little less so for women'],['火星','Mars',-1,'进退两难，防炎症和火气','stuck between two choices; inflammation and temper'],['计都','Ketu',-1,'宜守不宜动，防摔跤','stay put; watch your step'],['太阴','Moon',1,'贵人多，诸事遂心','helpers around; things go your way'],['木星','Jupiter',1,'平安和顺，好事慢慢来','peaceful; good things come slowly']];
+  function nine(age,male){ var r=((age+1)%9+9)%9||9; return N9[male?r-1:[6,5,8,7,1,0,4,3,2][r-1]]; }
+
+  /* ── 排一个盘的底料 ── */
+  function base(){
+    var P=chart.P.map(function(p){return [p[1],p[2]];}), ds=chart.ds, x=xiJiCalc();
+    var gs=[P[0][0],P[1][0],P[3][0]].map(function(s){return godIdx(ds,s);});
+    var gb=P.map(function(p){return godIdx(ds,BMAIN[p[1]]);});
+    var b={P:P,ds:ds,x:x,gs:gs,gb:gb,all:gs.concat(gb),male:chart.male,by:+chart.meta.y,br:P.map(function(p){return p[1];})};
+    OV={}; b.yin=yinJudge(b); if(b.yin&&b.yin.bad){ var me=SE[ds]; OV[(me+4)%5]=-1; OV[me]=0; OV[(me+2)%5]=1; if(vE((me+1)%5)<0) OV[(me+1)%5]=0; }
+    return b;
+  }
+  function luckOf(b,y){ var a=y-b.by,r=null; chart.luck.forEach(function(l){ if(a>=l.age&&a<l.age+10) r=l; }); return r; }
+
+  /* ── 三垣：胎元、命宫、身宫 ── */
+  function san(){
+    var P=chart.P,mi=m12(P[1][2]-2)+1,hi=P[3][2]+1,hy=m12(P[3][2]-2)+1,ys=P[0][1];
+    var tai=[(P[1][1]+1)%10,(P[1][2]+3)%12];
+    var sum=mi+hy,o=(sum>=14?26:14)-sum,mb=(o+1)%12;             /* 逆数至卯 */
+    var o2=mi+hi; while(o2>12)o2-=12; var sb=(o2+1)%12;           /* 逆数至酉 */
+    function gan(b){ return ((ys%5)*2+2+m12(b-2))%10; }           /* 五虎遁 */
+    return {tai:tai,ming:[gan(mb),mb],shen:[gan(sb),sb]};
+  }
+
+  /* ── 体用：日主、印、比劫是体，财官是用，食伤是桥；日时为主，年月为宾。先定两个关键字，再看哪年伤它 ── */
+  function ty(b){
+    var weak=!b.x.strong,B4=b.br.map(function(v,i){return {i:i,v:v,g:b.gb[i]};}),ti=B4.filter(function(o){return o.g<2||o.g>7;}),yo=B4.filter(function(o){return o.g>=4&&o.g<=7;}),qi=B4.filter(function(o){return o.g===2||o.g===3;});
+    function pick(a,ord){ return a.slice().sort(function(p,q){return ord.indexOf(p.i)-ord.indexOf(q.i);})[0]||null; }
+    var t=pick(ti,[1,2,3,0]),u=pick(yo,[2,3,1,0]);
+    /* 身体之体：主位（日支、时支）里最单薄的那个字 */
+    var W=b.x.W||[0,0,0,0,0],home=[2,3].map(function(i){var v=b.br[i],e=SE[BMAIN[v]];return {i:i,v:v,e:e,g:b.gb[i],w:W[e]};}).sort(function(p,q){return p.w-q.w||q.i-p.i;});
+    return {weak:weak,ti:t,yo:u,qi:pick(qi,[2,3,1,0]),bo:home[0]};
+  }
+  /* 三合局：来的支把命里（或大运里）另两支凑齐。五行：申子辰水 巳酉丑金 寅午戌火 亥卯未木 */
+  var JUEL=[4,3,1,0];
+  function ju(v,pool){ var g=grp3(v),o=[0,1,2,3,4,5,6,7,8,9,10,11].filter(function(x){return grp3(x)===g&&x!==v;}); return o.every(function(x){return pool.indexOf(x)>=0;})?JUEL[g]:-1; }
+  /* 护体的字：命里能生体、或跟体同库同局的支（不算体自己） */
+  function guard(b,o){ return b.br.map(function(v,i){return {i:i,v:v};}).filter(function(t){ if(t.i===o.i) return false; var e=SE[BMAIN[t.v]]; return (grp3(t.v)===grp3(o.v)&&t.v!==o.v)||he(t.v,o.v)||(o.e===3?(t.v===1||t.v===4):(e+1)%5===o.e); }); }
+  /* 伤体的字：命里克体、冲穿体，或生旺克体之神又绊住护体之字的支 */
+  var ANHE=[[2,1],[6,11],[3,8]];
+  function foe(b,o){ var gd=guard(b,o); return b.br.map(function(v,i){return {i:i,v:v};}).filter(function(t){ if(t.i===o.i||t.v===o.v||gd.some(function(x){return x.i===t.i;})) return false; var e=SE[BMAIN[t.v]],ke1=(e+2)%5===o.e,feed=(e+3)%5===o.e,bind=gd.some(function(x){return ch(t.v,x.v)||chuan(t.v,x.v)||he(t.v,x.v)||ANHE.some(function(a){return (a[0]===t.v&&a[1]===x.v)||(a[1]===t.v&&a[0]===x.v);});}); return ke1||ch(t.v,o.v)||chuan(t.v,o.v)||(feed&&bind); }); }
+  /* 体怕克、泄、穿、冲、破。返回 {p:分, w:[怎么伤]} */
+  function po(a,c){ return [[0,9],[6,3],[4,1],[10,7],[2,11],[5,8],[6,9]].some(function(t){return (t[0]===a&&t[1]===c)||(t[1]===a&&t[0]===c);}); }
+  function bodyHit(o,ls,lb,D){
+    var a=SE[ls],c=SE[BMAIN[lb]],tan=lb!==o.v&&(grp3(lb)===grp3(o.v)||he(lb,o.v)),k=function(e){return (e+2)%5===o.e;},x=function(e){return (o.e+1)%5===e;},p=0,w=[];
+    if(tan) c=-9; /* 贪合忘克：流年支跟体字六合或三合，不算克泄 */
+    if(k(a)&&k(c)){p+=5;w.push(['天干地支一起来克','stem and branch both attack it']);} else if(k(c)){p+=3;w.push(['地支来克','the branch attacks it']);} else if(k(a)){p+=1;w.push(['天干来克','the stem attacks it']);}
+    if(x(a)&&x(c)){p+=2;w.push(['天干地支一起泄它的气','both halves drain it']);} else if(x(c)){p+=.8;w.push(['地支泄它的气','the branch drains it']);}
+    if(chuan(lb,o.v)){p+=3;w.push(['穿','wears through it']);} if(ch(lb,o.v)){p+=2.5;w.push(['冲','clashes with it']);} if(p>0&&po(lb,o.v)){p+=1;w.push(['又带破','and breaks it']);}
+    if(p>0&&D){ var d=SE[BMAIN[D[1]]]; if(k(d)) p+=1.5; if(d===o.e) p-=1; if(o.w<=1) p+=.5; }
+    return {p:Math.max(0,p),w:w}; }
+  /* 印的真假：不看“身弱就喜印”，看它在谁家、生了谁、坏了谁的事 */
+  function yinJudge(b){
+    if(b.x.strong||b.x.follow) return null; var br=[0,1,2,3].filter(function(i){return b.gb[i]>7;}),st=[0,1,2].filter(function(i){return b.gs[i]>7;}); if(!br.length&&!st.length) return null;
+    var n=function(a,c){return b.all.filter(function(g){return g>=a&&g<=c;}).length;},shi=n(2,3),cai=n(4,5),guan=n(6,7),bi=n(0,1),bo=ty(b).bo,F=foe(b,bo),s=0,w=[];
+    function add(p,z0,e0){ s+=p; w.push([p,z0,e0]); }
+    if(br.some(function(i){return i>=2;})||st.indexOf(2)>=0) add(1.5,'印在主位，是自己手里的','it sits in your own seat'); else add(-.5,'印在宾位，是外面的、别人家的','it sits in the guest seat and belongs to others');
+    var up=br.filter(function(i){return i<2&&b.gs[i]<2;}); if(up.length&&st.indexOf(1)<0&&st.indexOf(2)<0) add(-1,B[b.br[up[0]]]+'先去生头上的'+S[b.P[up[0]][0]]+'（劫比），不是直接生你',B[b.br[up[0]]]+' feeds the rival '+S[b.P[up[0]][0]]+' above it, not you'); else if(st.indexOf(1)>=0||st.indexOf(2)>=0) add(1,'印透在日主旁边，直接生身','it shows right beside you and feeds you directly');
+    if(guan) add(guan>1?2:1.5,'命里有官杀，印能化它来生你','it turns pressure into support');
+    if(shi>=2&&cai) add(-1.5,'你的路子是食伤生财，印一来就夺食，断了财路','you live by talent turning into gains, and it steals the talent'); else if(shi>=2) add(1,'食伤太多又没有财来接，要印来管一管','it steadies an overflow of talent');
+    if(br.some(function(i){return F.some(function(t){return t.i===i;});})) add(-1.5,'它绊住护体的字，又生旺克体的'+['木','火','土','金','水'][(bo.e+3)%5],'it ties up the guard of your body and feeds what attacks it');
+    if(!bi&&br.length===1) add(1,'命里只有它一个根','it is your only root');
+    return {s:s,w:w,bad:s<=-2,br:br.map(function(i){return b.br[i];})}; }
+  /* 大运是月令的延伸：流年先跟大运作用，再进命局。
+     flow：大运支生干、干生命里天干上生体的那个字，一路顺生到体；bury：体是金水木火之一而生它的五行已经过多，大运再添，反埋 */
+  function yun(b,D){
+    if(!D) return {}; var o=ty(b).bo,a=SE[D[0]],c=SE[BMAIN[D[1]]],mo=(o.e+4)%5,W=b.x.W||[0,0,0,0,0],top=[0,1,3].some(function(i){return SE[b.P[i][0]]===mo;});
+    var flow=top&&((c+1)%5===a||c===a)&&(a+1)%5===mo&&W[mo]>0,bury=W[mo]>=3&&o.w<=2&&(a===mo||c===mo);
+    return {flow:flow,bury:bury,o:o,mo:mo}; }
+  function hurt(y,v){ return ch(y,v)?['冲','strikes']:chuan(y,v)?['穿','wears through']:null; }
+
+  /* ── 一年的灾与喜 ── */
+  function yearCalc(b,y){
+    var ln=ysb(y),ls=ln[0],lb=ln[1],lk=luckOf(b,y),D=lk?[S.indexOf(lk.gz[0]),B.indexOf(lk.gz[1])]:null,age=y-b.by;
+    var P=b.P,ds=b.ds,db=P[2][1],raw={},R=[],G=[]; ORDER.forEach(function(k){raw[k]=0;});
+    var GZ=S[ls]+B[lb],DZ=lk?lk.gz:'';
+    var fy=v7(SE[ls])+v7(SE[BMAIN[lb]]),fd=D?v7(SE[D[0]])+v7(SE[BMAIN[D[1]]]):0,Yn=yun(b,D); if(Yn.flow) fd=Math.max(fd,1);
+    var g=godIdx(ds,ls),gz=godIdx(ds,BMAIN[lb]),weak=!b.x.strong;
+    function has(k){ return b.all.indexOf(k)>=0; }
+    function hit(pts,q,qe,w,we){ for(var k in pts) raw[k]+=pts[k]; R.push({q:q,qe:qe,w:w,we:we,p:Object.keys(pts).reduce(function(s,k){return s+pts[k];},0),c:Object.keys(pts),pt:pts}); }
+    function good(p,q,qe,w,we){ G.push({p:p,q:q,qe:qe,w:w,we:we}); }
+    var arrive=function(k){ return g===k||gz===k; };
+    var YB=!!(b.yin&&b.yin.bad);
+    /* 1 岁运并临 */
+    if(D&&D[0]===ls&&D[1]===lb) hit({blood:2,ill:2,money:2,kin:1,road:1},'岁运并临，灾殃立至','The year and the decade are the same pillar: whatever comes, comes doubled','流年'+GZ+'和大运'+DZ+'一模一样，力量叠在一起','both are '+GZ);
+    /* 2 羊刃逢冲 / 逢合 */
+    var ren=YANGREN[ds],hasRen=b.br.indexOf(ren)>=0;
+    if(hasRen&&ds%2===0&&ch(lb,ren)) hit({blood:5,road:2,law:1},'羊刃冲合岁君，勃然祸至','The Blade star is struck by the year: sudden trouble, usually with blood','命里'+B[ren]+'是羊刃，被流年'+B[lb]+'冲开','your Blade '+B[ren]+' is struck by '+B[lb]);
+    else if(hasRen&&ds%2===0&&he(lb,ren)) hit({blood:2,money:2},'羊刃逢合，刀口被人牵着走','The Blade is tied up by the year: someone else steers it','命里羊刃'+B[ren]+'被流年'+B[lb]+'合住','your Blade '+B[ren]+' is bound by '+B[lb]);
+    else if(lb===ren&&weak===false&&ds%2===0) hit({blood:2,money:2,love:1},'身旺再逢羊刃，刀出鞘','A strong self meets the Blade again: easily hurt, easily hurting','流年'+B[lb]+'就是你的羊刃','the year branch '+B[lb]+' is your Blade');
+    /* 3 日柱反吟 / 伏吟 */
+    if(ch(lb,db)&&(sha(ls,ds)||sha(ds,ls))) hit({ill:3,love:3,blood:2,job:1},'天克地冲日柱，自己和枕边人都要动','Heaven and earth both strike your day pillar: you and your partner are shaken','流年'+GZ+'和日柱'+S[ds]+B[db]+'上下都打架',GZ+' fights your day pillar '+S[ds]+B[db]);
+    else if(ch(lb,db)) hit({love:4,ill:1,road:1},'岁冲夫妻宫，不聚就散','The year strikes the marriage palace: come together or come apart','流年'+B[lb]+'冲日支'+B[db],B[lb]+' strikes your day branch '+B[db]);
+    if(ls===ds&&lb===db) hit({ill:2,love:2,people:1},'日柱伏吟，哭声暗藏','The year repeats your day pillar: old sorrows return','流年'+GZ+'和日柱一样',GZ+' repeats your day pillar');
+    /* 4 冲提纲 */
+    if(ch(lb,P[1][1])) hit({job:4,kin:2,ill:1},'岁冲提纲，根基摇动','The year strikes the month branch: job, home and parents all shift','流年'+B[lb]+'冲月支'+B[P[1][1]],B[lb]+' strikes your month branch '+B[P[1][1]]);
+    /* 5 冲年 / 冲时 / 值太岁 */
+    if(ch(lb,P[0][1])) hit({kin:3,road:1,job:1},'岁冲太岁本命，祖上家宅不安','Your birth-sign year is struck: the old home and elders stir','流年'+B[lb]+'冲年支'+B[P[0][1]],B[lb]+' strikes your year branch '+B[P[0][1]]);
+    if(ch(lb,P[3][1])) hit({kin:2,blood:1,money:1},'岁冲时柱，晚辈和手脚','The year strikes the hour branch: children, juniors, hands and feet','流年'+B[lb]+'冲时支'+B[P[3][1]],B[lb]+' strikes your hour branch '+B[P[3][1]]);
+    if(lb===P[0][1]) hit({ill:1,people:2,job:1},'太岁当头坐，无喜恐有祸','Your own zodiac year: a joyful event settles it, otherwise tread lightly','今年是你的本命年','this is your zodiac year');
+    /* 6 日犯岁君 */
+    if(sha(ds,ls)&&!ch(lb,db)) hit({people:2,law:1,kin:1},'日犯岁君，灾殃必重；五行有救，其年反必为财','You go against the year itself: conflict with those above, or, if well supported, profit','日干'+S[ds]+'克流年天干'+S[ls],'your day stem '+S[ds]+' attacks the year stem '+S[ls]);
+    /* 7 伤官见官 */
+    if((arrive(7)&&(has(3)||(D&&godIdx(ds,D[0])===3)))||(arrive(3)&&(has(7)||(D&&godIdx(ds,D[0])===7)))) hit(b.male?{law:3,job:3,people:1}:{law:2,job:2,love:2,people:1},'伤官见官，为祸百端','The Maverick meets the Officer: trouble with rules, bosses and courts'+(b.male?'':', and with a husband or partner'),arrive(7)?'命里有伤官，流年带来正官':'命里有正官，流年带来伤官',arrive(7)?'you carry the Maverick and the year brings the Officer':'you carry the Officer and the year brings the Maverick');
+    /* 8 七杀攻身 */
+    if(arrive(6)&&weak){ var ctrl=b.gs.indexOf(2)>=0||b.gs.indexOf(9)>=0||b.gs.indexOf(8)>=0;
+      hit(ctrl?{people:1,ill:1}:{ill:3,blood:2,people:2,law:1},ctrl?'七杀来了，有制有化，压力大但扛得住':'身弱杀旺，非病即灾',ctrl?'Pressure arrives, but your chart can hold it':'A weak self under heavy pressure: illness or accident',(g===6?'流年天干'+S[ls]:'流年地支'+B[lb])+'是七杀，你身弱'+(ctrl?'，好在有食神或印星挡着':''),'the year brings the Pressure star to a weak day master'+(ctrl?', with something to buffer it':'')); }
+    /* 9 官杀混杂 */
+    if((arrive(6)&&has(7)||arrive(7)&&has(6))&&weak) hit(b.male?{people:2,law:1}:{love:2,people:1},'官杀混杂，是非多',b.male?'Officer and Pressure mixed: mixed messages from above':'Officer and Pressure mixed: more than one man in the picture, or one who can’t decide','命里和流年一正官一七杀，搅在一起','the two authority stars get tangled');
+    /* 10 枭神夺食 */
+    if(arrive(8)&&has(2)) hit({ill:3,job:1,people:1},'枭神夺食，胃口和财路都被掐','The Owl steals the Artist’s bowl: appetite, mood and income all shrink'+(b.male||age<20||age>48?'':'; if pregnant, keep every check-up'),'命里有食神，流年来偏印'+(b.male||age<20||age>48?'':'；怀孕的话，产检一次都别落'),'you carry the Artist and the year brings the Owl');
+    /* 11 群比争财 */
+    if((arrive(0)||arrive(1))&&(has(4)||has(5))&&v7(SE[ds])<=0) hit(b.male?{money:4,love:2,people:1}:{money:4,people:2},'群比争财，钱被人分走','Rivals fight over your money'+(b.male?', and over your partner':''),'命里有财，流年又来比劫','you hold wealth and the year brings rivals');
+    /* 12 财多身弱 / 财坏印 */
+    if((arrive(4)||arrive(5))&&YB) good(3,'财来制忌印，去掉压在头上的','Wealth keeps the harmful Mentor in check: a weight comes off','命里的印是拖累，流年来财正好治它','the Mentor star drags on you and this year’s wealth restrains it');
+    else if((arrive(4)||arrive(5))&&weak){ if(has(8)||has(9)) hit({job:2,kin:2,law:1},'财来坏印，丢职伤亲','Money breaks the Mentor star: a job, a contract or a mother’s health suffers','命里靠印撑着，流年来财把印冲坏','you lean on the Mentor star and the year’s wealth breaks it');
+      else hit({money:2,ill:1},'财多身弱，见钱扛不动','More money than you can carry','你身弱，流年又来财','a weak self meets more wealth'); }
+    /* 13 三刑、子卯刑、自刑 */
+    var pool=b.br.concat(D?[D[1]]:[]),X=[[2,5,8,'寅巳申三刑，恃势惹祸','The Tiger–Snake–Monkey punishment: overreach brings trouble'],[1,10,7,'丑戌未三刑，无恩生怨','The Ox–Dog–Goat punishment: kindness repaid with grief']];
+    X.forEach(function(t){ var tri=t.slice(0,3); if(tri.indexOf(lb)<0) return; var o=tri.filter(function(v){return v!==lb;}); if(o.every(function(v){return pool.indexOf(v)>=0;})) hit({law:4,blood:2,ill:2},t[3],t[4],'流年'+B[lb]+'来了，三个字凑齐','the year completes the set'); });
+    if((lb===0&&b.br.indexOf(3)>=0)||(lb===3&&b.br.indexOf(0)>=0)) hit({people:2,love:2},'子卯相刑，无礼之刑','Rat and Rabbit punish each other: rudeness at home','流年'+B[lb]+'刑命里'+B[lb===0?3:0],'the year punishes your '+B[lb===0?3:0]);
+    if([4,6,9,11].indexOf(lb)>=0&&b.br.filter(function(v){return v===lb;}).length>=1) hit({ill:1,people:1},'自刑，自己跟自己过不去','Self-punishment: your own worst critic','命里有'+B[lb]+'，流年又见'+B[lb],'the year repeats your '+B[lb]);
+    /* 14 穿（害） */
+    if(chuan(lb,db)) hit({love:3,ill:1},'岁穿夫妻宫，暗中伤感情','The year wears through the marriage palace: hurt that nobody says aloud','流年'+B[lb]+'穿日支'+B[db],B[lb]+' harms your day branch '+B[db]);
+    if(chuan(lb,P[1][1])) hit({people:2,kin:1,job:1},'岁穿月令，自己人使绊子','The year wears through the month branch: friction from your own side','流年'+B[lb]+'穿月支'+B[P[1][1]],B[lb]+' harms your month branch '+B[P[1][1]]);
+    /* 15 驿马逢冲 */
+    var ma=[YIMA[grp3(P[0][1])],YIMA[grp3(db)]];
+    if(ma.some(function(v){return b.br.indexOf(v)>=0&&ch(lb,v);})) hit({road:4,blood:1},'驿马逢冲，路上有险','The Horse is struck: risk on the road','命里的驿马被流年'+B[lb]+'冲动','the year strikes your travel star');
+    else if(ma.indexOf(lb)>=0) hit({road:2},'驿马到位，动中求稳','The Horse arrives: lots of movement, travel with care','流年'+B[lb]+'是你的驿马',B[lb]+' is your travel star');
+    /* 16 金木、水火交战 */
+    var has2=function(a){return a.some(function(v){return pool.indexOf(v)>=0;});};
+    if((lb===8&&pool.indexOf(2)>=0)||(lb===2&&pool.indexOf(8)>=0)||(lb===9&&pool.indexOf(3)>=0)||(lb===3&&pool.indexOf(9)>=0)) hit({road:3,blood:2},'金木交战，筋骨车马之伤','Metal against Wood: bones, tendons and vehicles','流年'+B[lb]+'和命里或大运的'+B[m12(lb+6)]+'相冲','the year clashes with '+B[m12(lb+6)]);
+    if((lb===0&&pool.indexOf(6)>=0)||(lb===6&&pool.indexOf(0)>=0)||(lb===5&&pool.indexOf(11)>=0)||(lb===11&&pool.indexOf(5)>=0)) hit({fire:4,ill:1},'水火相激，防烫防水防心血管','Water against Fire: burns, water, heart and pressure','流年'+B[lb]+'和命里或大运的'+B[m12(lb+6)]+'相冲','the year clashes with '+B[m12(lb+6)]);
+    /* 17 丧门吊客（以本命年支论） */
+    if(age>=18&&(P[0][1]===m12(lb+2)||P[0][1]===m12(lb-2))) hit({kin:3},'丧门吊客临身，古书叫“孝服之年”','The mourning stars: the old books call it a year of white clothes. Elders’ health comes first',(P[0][1]===m12(lb+2)?'丧门':'吊客')+'落在你的生肖上；说的是家里老人身体有大关，多回去看看','it falls on your zodiac sign and points to the elders of the family');
+    /* 18 劫煞、亡神 */
+    if(lb===JIESHA[grp3(P[0][1])]&&v7(SE[BMAIN[lb]])<0) hit({money:3,blood:1},'劫煞为灾不可当','The Robbery star: loss from outside, theft or a scam','流年'+B[lb]+'是你的劫煞，又是忌神',B[lb]+' is your Robbery star');
+    if(lb===WANGSHEN[grp3(P[0][1])]&&v7(SE[BMAIN[lb]])<0) hit({law:2,money:1,people:1},'亡神到位，官非暗耗','The Lost Spirit star: legal trouble and quiet leaks','流年'+B[lb]+'是你的亡神，又是忌神',B[lb]+' is your Lost Spirit star');
+    /* 19 日主入墓 */
+    if(weak&&lb===MU[SE[ds]]) hit({ill:2,job:1},'身弱入墓，人被关住','A weak self enters the storeroom: shut in, low energy','流年'+B[lb]+'是日主'+S[ds]+'的墓库',B[lb]+' is the storage branch of your day master');
+    /* 20 岁运相冲 */
+    if(D&&ch(lb,D[1])) hit({job:2,road:1,money:1},'岁运相冲，内外不安','The year strikes the decade: inside and outside won’t agree','流年'+B[lb]+'冲大运'+B[D[1]],B[lb]+' strikes the decade branch '+B[D[1]]);
+    /* 21 一冲再冲 */
+    if(b.br.filter(function(v){return ch(lb,v);}).length>=2) hit({blood:2,road:2,ill:1},'一支冲多支，意外之灾','One branch strikes several: accidents from nowhere','流年'+B[lb]+'同时冲命里两个以上的'+B[m12(lb+6)],'the year strikes two or more of your branches');
+    /* 22 岁冲三垣：命宫管事业，身宫管财，胎元管身体 */
+    var sy=san();
+    if(ch(lb,sy.ming[1])) hit({job:2,people:1},'岁冲命宫，事业门面不稳','The year strikes your Life Palace: work wobbles','流年'+B[lb]+'冲命宫'+B[sy.ming[1]],B[lb]+' strikes your Life Palace '+B[sy.ming[1]]);
+    if(ch(lb,sy.shen[1])) hit({money:2},'岁冲身宫，财来财去','The year strikes your Body Palace: money comes and goes','流年'+B[lb]+'冲身宫'+B[sy.shen[1]],B[lb]+' strikes your Body Palace '+B[sy.shen[1]]);
+    if(ch(lb,sy.tai[1])) hit({ill:2},'岁冲胎元，根底受震，先顾身体','The year strikes your Conception Pillar: look after your body first','流年'+B[lb]+'冲胎元'+B[sy.tai[1]],B[lb]+' strikes your Conception Pillar '+B[sy.tai[1]]);
+    /* 23b 体字、用字受伤：断灾先看这两个字 */
+    var K=ty(b),h1=K.ti&&hurt(lb,K.ti.v),h2=K.yo&&hurt(lb,K.yo.v);
+    if(h1) hit(K.ti.g>7?(weak?{ill:2,job:2,road:1,kin:1}:{job:1,kin:1}):(weak?{ill:3,blood:1}:{people:1,money:1}),(YB?'背后的印被动':weak?'根被动，靠山不稳':'根被动，身旺还扛得住'),(weak?'The character you stand on is hit':'Your own ground is stirred; you are strong enough to take it'),'你的根在'+PZ[K.ti.i]+B[K.ti.v]+'，流年'+B[lb]+'来'+h1[0],'your support is '+B[K.ti.v]+' in the '+PE[K.ti.i]+'; the year '+B[lb]+' '+h1[1]+' it');
+    if(h2) hit(K.yo.g<6?{money:3,job:1}:(b.male?{job:3,law:1}:{job:2,love:2,law:1}),K.yo.g<6?'用字受伤，财路被断':'用字受伤，官位名分动摇',K.yo.g<6?'The character that earns for you is hit':'The character of rank and commitment is hit','你的“用”在'+PZ[K.yo.i]+B[K.yo.v]+'，流年'+B[lb]+'来'+h2[0],'what you work for is '+B[K.yo.v]+' in the '+PE[K.yo.i]+'; the year '+B[lb]+' '+h2[1]+' it');
+    var bh=bodyHit(K.bo,ls,lb,D),BE=['木','火','土','金','水'],BEE=['Wood','Fire','Earth','Metal','Water'];
+    var GU=guard(b,K.bo),gb=GU.filter(function(t){return ch(lb,t.v)||chuan(lb,t.v)||((lb===10&&t.v===1)||(lb===1&&t.v===10));}),J=ju(lb,b.br),JL=J<0?ju(lb,pool):J;
+    if(JL===K.bo.e||(JL>=0&&(JL+1)%5===K.bo.e)) { bh.p=0; good(3,'合局护体，身体有靠','An alliance forms around your body: health is protected','流年'+B[lb]+'来，凑成'+BE[JL]+'局，护住你的体'+B[K.bo.v]+BE[K.bo.e],'the year '+B[lb]+' completes a '+BEE[JL]+' alliance that shields '+B[K.bo.v]); }
+    else if(SE[BMAIN[lb]]===K.bo.e&&K.bo.w<=2&&!ch(lb,K.bo.v)&&!chuan(lb,K.bo.v)&&!gb.length) { bh.p=0; good(3,'体字来了帮手，身上有劲','Your body character gets a helper: more strength','流年'+B[lb]+'也是'+BE[K.bo.e]+'，给体字'+B[K.bo.v]+'添了根','the year '+B[lb]+' is the same element as '+B[K.bo.v]+' and gives it a root'); }
+    else if(JL>=0&&(JL+2)%5===K.bo.e) { bh.p+=2; bh.w.push(['又凑成'+BE[JL]+'局来克','a full '+BEE[JL]+' alliance attacks it']); }
+    var jdD=D?ju(D[1],b.br):-1; if(!gb.length&&bh.p>0&&jdD>=0&&(jdD===K.bo.e||(jdD+1)%5===K.bo.e)) bh.p=Math.max(0,bh.p-1.5); /* 大运成局护体，局没破就减一档 */
+    if(gb.length&&bh.p>0){ bh.p+=1.5; bh.w.push(['连护它的'+B[gb[0].v]+'也被'+(ch(lb,gb[0].v)?'冲':chuan(lb,gb[0].v)?'穿':'刑')+'了','and its guard '+B[gb[0].v]+' is hit too']); }
+    /* 大运管流年 */
+    if(bh.p>0&&Yn.flow){ bh.p*=.4; bh.w.push(['不过大运'+DZ+'一路顺生到体，把它化开了','though the decade '+DZ+' flows toward your body and softens it']); }
+    else if(bh.p>0&&D&&he(D[1],lb)){ bh.p*=.4; bh.w.push(['不过大运'+B[D[1]]+'把流年'+B[lb]+'合住，伤不到位','though the decade '+B[D[1]]+' holds the year '+B[lb]+' back']); }
+    else if(bh.p>=1.5&&Yn.bury&&(SE[ls]===(Yn.mo+4)%5||SE[BMAIN[lb]]===(Yn.mo+4)%5)){ bh.p+=1; bh.w.push(['大运'+DZ+'本来'+BE[Yn.mo]+'就太多，再一生旺，反把体埋住','the decade is already heavy with '+BEE[Yn.mo]+', and this buries your body']); }
+    if(bh.p>=1.5) hit({ill:Math.round(bh.p*10)/10,blood:bh.p>=4?1:0},'体被'+(/克/.test(bh.w[0][0])?'克':/泄/.test(bh.w[0][0])?'泄':bh.w[0][0])+'，身体先出事','The character that stands for your body is under attack: health first','看身体，你的体是'+PZ[K.bo.i]+'的'+B[K.bo.v]+BE[K.bo.e]+'；流年'+GZ+bh.w.map(function(v){return v[0];}).join('、'),'for health, your body is '+B[K.bo.v]+' ('+BEE[K.bo.e]+') in the '+PE[K.bo.i]+'; in '+GZ+' '+bh.w.map(function(v){return v[1];}).join(', '));
+    /* 24 枭神夺食（命里有枭，流年来食） */
+    if(arrive(2)&&has(8)&&!has(2)) hit({money:2,ill:1,people:1},'命里带枭，见食就夺：到嘴的肉容易飞','You carry the Owl; when the Artist shows up it gets robbed: a near-win slips away','流年来食神，被命里的偏印盯上','the year brings the Artist and your Owl goes after it');
+    /* 25 羊刃聚会 */
+    if(lb===ren&&pool.indexOf(ren)>=0) hit({ill:3,blood:2,money:1},'羊刃聚会，伤病手术之年','The Blades gather: injury, illness or an operation','命里或大运已经有羊刃'+B[ren]+'，流年又来一个','you already hold the Blade '+B[ren]+' and the year adds another');
+    /* 26 车祸歌诀：印星、金舆是车，冲穿就翻；另三条专诀 */
+    var JINYU=[4,5,7,8,7,8,10,11,1,2],car=b.br.filter(function(v){ var q=godIdx(ds,BMAIN[v]); return (q===8||q===9||v===JINYU[ds])&&(ch(lb,v)||chuan(lb,v)); }),stem=[P[0][0],P[1][0],ds,P[3][0]];
+    if(car.length) hit({road:3},'印星金舆代表车，冲破穿绝车要翻','The Mentor star and the Golden Carriage stand for your vehicle, and the year hits it','命里的'+B[car[0]]+'代表车和证件，被流年'+B[lb]+(ch(lb,car[0])?'冲':'穿'),B[car[0]]+' in your chart stands for vehicles and papers; the year '+B[lb]+' hits it');
+    if(stem.indexOf(2)>=0&&b.br.indexOf(2)>=0&&lb===5&&D&&(D[1]===5||D[1]===2||D[1]===8)) hit({road:4,blood:2},'地支见寅天干丙，岁运到巳车祸凶','An old road-accident verse: Bing above, Tiger below, and the Snake arrives','天干有丙、地支有寅，岁运又走到巳','Bing and Tiger in the chart meet a Snake year');
+    if(stem.indexOf(0)>=0&&stem.indexOf(4)>=0&&stem.indexOf(6)>=0&&(lb===2||lb===8)) hit({road:3,blood:3},'天干透出甲戊庚，寅申一动防血光','Jia, Wu and Geng all show; when Tiger or Monkey moves, watch for blood','甲戊庚三个都透出，流年走到'+B[lb],'all three stems show and the year is '+B[lb]);
+    if(ds===9&&b.br.indexOf(7)>=0&&b.br.filter(function(v){return v%3===1;}).length>=2&&lb%3===1&&b.br.some(function(v){return ch(lb,v);})) hit({road:3,ill:1},'癸水逢羊四墓多，库门一冲防车祸','Gui water with the Goat and several storerooms: when one is struck, watch the road','癸水日主，命里有未又多辰戌丑未，流年来冲','a Gui day master with several storeroom branches, struck by the year');
+    /* 26b 忌印到位 */
+    if(YB&&SE[BMAIN[lb]]===(SE[ds]+4)%5){ var same=b.yin.br.indexOf(lb)>=0; hit(same?{people:4.5,job:4.5,ill:3.5,money:2,kin:1.5,love:age>=18?2:0}:{people:1.5,job:1.5},same?'忌印又来一个，压得喘不过气':'忌印当令，心里发闷','The harmful Mentor star returns: hemmed in from every side','你命里的印是忌神，流年'+B[lb]+(same?'跟它一模一样，力量加倍':'又来助它'),'this star works against you and the year '+B[lb]+(same?' doubles it':' feeds it')); }
+    /* 26c 天干五合：合住生体的字。化神是生体或帮体的五行、流年支又同气，才算合化得好 */
+    var tied=[0,1,3].filter(function(i){return ganhe(ls,P[i][0])&&(SE[P[i][0]]+1)%5===K.bo.e;});
+    if(tied.length&&K.bo.w<=2){ var hua=[2,3,4,0,1][ls%5],okh=SE[BMAIN[lb]]===hua&&((hua+1)%5===K.bo.e||hua===K.bo.e)&&!chuan(lb,K.bo.v)&&!ch(lb,K.bo.v); var tn=S[P[tied[0]][0]];
+      if(okh) good(2,'合化生体，合得好','The bond turns into support for your body','流年'+S[ls]+'合命里的'+tn+'，坐在'+B[lb]+'上化'+BE[hua]+'，反过来生体',S[ls]+' joins your '+tn+' and turns into '+BEE[hua]+', which feeds your body');
+      else hit({ill:1.5,job:1.5,people:.5},'生体的字被合住，供给断了','What feeds your body is tied up','流年'+S[ls]+'合住命里的'+tn+(tied.length>1?'（两个'+tn+'争着合，都分了心）':'')+'，'+tn+'顾不上生'+B[K.bo.v],S[ls]+' ties up your '+tn+', so it stops feeding '+B[K.bo.v]); }
+    /* 27 灾煞 */
+    var ZAI=[6,3,0,9]; if(lb===ZAI[grp3(P[0][1])]&&v7(SE[BMAIN[lb]])<0) hit(lb===6||lb===0?{fire:3,blood:1}:{road:2,blood:2},'灾煞临年，水火金木各有防','The Calamity star is on duty: water and fire, or metal and vehicles','流年'+B[lb]+'是你的灾煞，又是忌神',B[lb]+' is your Calamity star and unfavorable');
+    /* 28 两局对冲 */
+    var full=function(t){return t.every(function(v){return v===lb||pool.indexOf(v)>=0;});},wf=[[8,0,4],[2,6,10]],mw=[[5,9,1],[11,3,7]];
+    if(full(wf[0])&&full(wf[1])||full(mw[0])&&full(mw[1])) hit({blood:3,ill:2,money:2,road:2},'两局对冲，必见大动','Two full alliances collide: a year of big shocks','命、运、年凑成两个对着冲的三合局','chart, decade and year form two opposing alliances');
+    /* 29 交运脱运 */
+    if(lk&&(age===lk.age||age===lk.age+9)&&age>9) hit({ill:1,job:1,people:1},'交运脱运，两头奔命','Changing decades: one foot in each','这一年正在换大运，心不定、事反复，'+(lk.gz[0]==='甲'?'又是换到甲运，变化更大，':'')+'大决定放一放','you’re between two decades; plans wobble, so let big decisions wait');
+    /* 30 命宫流年十二星 */
+    var ms=MS[m12(lb-sy.ming[1])]; if(ms.p) hit(ms.p,'命宫流年见'+ms.z+'：'+ms.t[0],'Life Palace year star, '+ms.e+': '+ms.t[1],'命宫'+B[sy.ming[1]]+'，流年'+B[lb]+'，数到'+ms.z,'counted from your Life Palace '+B[sy.ming[1]]);
+    if(ms.g) good(ms.g,'命宫流年见'+ms.z+'：'+ms.t[0],'Life Palace year star, '+ms.e+': '+ms.t[1],'命宫'+B[sy.ming[1]]+'，流年'+B[lb]+'，数到'+ms.z,'counted from your Life Palace '+B[sy.ming[1]]);
+    /* 23 运年双逆 */
+    if(fy<=-2&&fd<=-1) hit({money:1,ill:1,job:1,people:1},'运年双逆，雪上加霜','Decade and year both run against you','大运和流年都走忌神','both carry unfavorable elements');
+
+    /* 冲穿掉伤体的字：冲用神重，冲忌神轻，反主松快 */
+    var FO=foe(b,K.bo).filter(function(t){return ch(lb,t.v)||chuan(lb,t.v);});
+    if(FO.length&&bh.p<1.5){ var fv=FO[0].v; R.forEach(function(r){ if(/体被/.test(r.q)) return; if((r.w+r.q).indexOf(B[fv])>=0&&/冲|穿|被动/.test(r.q+r.w)){ r.c.forEach(function(k){ var cut0=(r.pt[k]||0)*(k==='road'?(YB?.65:.35):(YB?.85:.6)); raw[k]-=cut0; }); r.p*=.4; r.w+='；但'+B[fv]+'对你的体是忌神，动它反而轻松些'; r.we+='; yet '+B[fv]+' works against your body, so moving it is partly a relief'; } });
+      good(2,'去掉伤体的字，心里身上都松快','What was wearing you down gets moved out of the way','流年'+B[lb]+(ch(lb,fv)?'冲':'穿')+'走命里的'+B[fv],'the year '+B[lb]+(ch(lb,fv)?' strikes out ':' wears down ')+B[fv]); }
+    /* 大运合住流年，或大运顺生：流年带来的冲穿刑减力；冲变成搬动 */
+    if(D&&(Yn.flow||he(D[1],lb))) R.forEach(function(r){ if(r.byLuck||/体被|运年|岁运|大运/.test(r.q)) return; if(/冲|穿|刑|合住/.test(r.q+r.w)){ r.byLuck=1; r.c.forEach(function(k){ raw[k]-=.5*(r.pt[k]||0); }); r.p*=.5; r.w+=Yn.flow?'；大运顺生，多半应在搬家、换环境上':'；大运把它合住，力量减半'; r.we+=Yn.flow?'; the decade flows well, so it shows as moves and changes':'; the decade holds it back'; } });
+    /* 贪合忘冲：流年支凑成三合局，它带来的冲、穿、刑力量大减 */
+    if(J>=0){ R.forEach(function(r){ if(/冲|穿|刑/.test(r.q+r.w)&&!/体被/.test(r.q)){ r.c.forEach(function(k){ raw[k]-=.7*(r.pt[k]||0); }); r.p*=.3; r.w+='；不过它贪合成局，力量大减'; r.we+=', though it is busy forming an alliance, so the force is weaker'; } }); }
+
+    /* ── 喜 ── */
+    if((GUIREN[ds]||[]).indexOf(lb)>=0) good(3,'天乙贵人到，遇难有人拉','The Nobleman star: someone pulls you out','流年'+B[lb]+'是你的贵人',B[lb]+' is your helper star');
+    var luan=m12(3-P[0][1]); if((lb===luan||lb===m12(luan+6))&&age>=17) good(3,'红鸾天喜照命，利婚恋添丁','Red Phoenix or Heavenly Joy: love, weddings, babies','流年'+B[lb]+'是你的'+(lb===luan?'红鸾':'天喜'),B[lb]+' is your star of joy');
+    if(he(lb,db)&&age>=17) good(2,'岁合夫妻宫，有伴有说合','The year joins the marriage palace: closeness','流年'+B[lb]+'合日支'+B[db],B[lb]+' joins your day branch '+B[db]);
+    var noG=!b.male&&b.all.every(function(k){return k!==6&&k!==7;}),sp=[2,3].filter(function(i){return (b.gb[i]===4||b.gb[i]===5)&&he(lb,b.br[i]);}); if(age>=18&&(b.male||noG)&&sp.length) good(2,'合动配偶星，有人走近','Your partner star is joined: someone comes closer','流年'+B[lb]+'合'+PZ[sp[0]]+B[b.br[sp[0]]]+(noG?'；明面上没有官星，以财代官来看':''),B[lb]+' joins '+B[b.br[sp[0]]]);
+    if(ganhe(ls,ds)) good(2,b.male?'岁干合日主，财和人自己找来':'岁干合日主，有人主动靠近','The year stem reaches for you: people and offers come on their own','流年'+S[ls]+'合日干'+S[ds],S[ls]+' joins your day stem '+S[ds]);
+    if(fy>=2) good(4,'干支都是喜神，顺水行船','Both halves of the year favor you: sail','流年'+GZ+'天干地支都是喜用','both '+GZ+' characters are favorable');
+    else if(fy===1) good(2,'喜神占上风','The favorable side leads','流年'+GZ+'有一半是喜用','half of '+GZ+' is favorable');
+    if(fd>=1&&fy>=1) good(2,'运年双顺，大事可以排进来','Decade and year agree: schedule the big move','大运'+DZ+'和流年都帮你','both are on your side');
+    if((arrive(7)||arrive(9)&&!YB)&&fy>=1) good(2,'官印到位，利考试升迁','Officer or Mentor arrives: exams and promotion','流年来的是'+SS[arrive(7)?7:9],'the year brings the '+SSE[arrive(7)?7:9]+' star');
+    if((arrive(4)||arrive(5))&&fy>=1) good(2,'财星到位，利收入置业','Wealth arrives: income and property','流年来的是财星','the year brings a wealth star');
+    if(he(lb,P[1][1])) good(1,'岁合月令，工作里有人帮','The year joins the month branch: help at work','流年'+B[lb]+'合月支'+B[P[1][1]],B[lb]+' joins your month branch');
+
+    /* 年龄 */
+    if(age<18){ R=R.filter(function(r){return !(r.c.length===1&&r.c[0]==='love');}); G=G.filter(function(r){return !/婚|夫妻|日主/.test(r.q);}); R.forEach(function(r){ r.c=r.c.filter(function(c){return c!=='love';}); if(/夫妻宫|枕边人/.test(r.q)){ r.q=/天克/.test(r.q)?'天克地冲日柱，自己要动一动':'岁动日支，心情和家里起变化'; r.qe=/Heaven/.test(r.qe)?'Heaven and earth both strike your day pillar: you go through a shift':'The year stirs your day branch: moods and home change'; } }); }
+    if(age<18){ raw.law*=.2; raw.money*=.3; raw.job*=.6; } if(age<18) raw.love=0; if(age<6) raw.job=0; if(age>=75) raw.job=0;
+    var f=1-.12*fy-.14*fd,lv={}; ORDER.forEach(function(k){ lv[k]=lev(raw[k]*(k==='ill'?.75*Math.max(1,f):f)); });
+    var v=ORDER.map(function(k){return raw[k]*(k==='ill'?Math.max(1,f):f);}).sort(function(p,q){return q-p;}),tot=v[0]+.45*v[1]+.25*v[2]+.12*(v[3]+v[4]);
+    var gp=G.reduce(function(s,k){return s+k.p;},0);
+    var rk=cut(tot,RC); ORDER.forEach(function(k){ lv[k]=Math.min(lv[k],rk+(k==='ill'?3:1),10); });
+    return {y:y,ls:ls,lb:lb,gz:GZ,age:age,lk:lk,bo:bh.p>=1.5?K.bo:null,fy:fy,fd:fd,g:g,gb:gz,lv:lv,R:R.sort(function(p,q){return q.p-p.p;}),G:G.sort(function(p,q){return q.p-p.p;}),tot:tot,risk:rk,gp:gp,luck:cut(gp*(1+.08*fd),GC)};
+  }
+  var CC=[.01,.9,1.8,2.7,3.6,4.6,5.7,6.9,8.4], RC=/*RC*/[2.39, 3.85, 5.22, 6.58, 8.16, 10.11, 12.59, 15.49, 19.82]/*RC*/, GC=[0.9, 1.9, 2.9, 3.9, 5.5, 7, 9, 11, 14];
+  function cut(v,t){ var n=1; t.forEach(function(c){ if(v>=c) n++; }); return n; }
+  function lev(v){ return cut(v,CC); }
+  function col(n){ return n>=7?'#c0392b':n>=4?'#c98a12':'#3d8a55'; }
+  function bg(n){ return n>=7?'#fbe3df':n>=4?'#fbefd2':'#e3f1e4'; }
+  function word(n){ return n>=9?L('大关口','major'):n>=7?L('风险高','high'):n>=5?L('要留神','watch'):n>=3?L('小心点','mild'):L('平安','calm'); }
+
+  /* ── 盲派引擎：这一步运、这一年独有的断语 ── */
+  var SKIP={R19:1,Z1:1,G1:1,G2:1};
+  function mp(lk,gz){
+    try{ var P=chart.P.map(function(p){return S[p[1]]+B[p[2]];}),x=xiJiCalc();
+      return MangpaiZhiduan.analyze({pillars:{year:P[0],month:P[1],day:P[2],hour:P[3]},gender:chart.male?'M':'F',dayun:lk?[{gz:lk.gz,age:lk.age}]:[],liunianGZ:gz||null,jiWx:Array.from(x.ji),strength:x.strong?'strong':'weak'}).hits||[];
+    }catch(e){ return []; } }
+  function diff(a,b0,age){ var s={}; b0.forEach(function(h){s[h.id+(h.quote||'')]=1;});
+    return a.filter(function(h){ if(s[h.id+(h.quote||'')]||SKIP[h.id]) return false; var t=(h.quote||'')+((h.talk||[])[0]||''); return !(age<16&&/婚|恋|桃花|感情|配偶/.test(t)); }); }
+  function up1(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function hitHTML(h){ var t=(h.talk||[])[zh()?0:1]||''; if(!zh()) t=t.replace(/([年月日时]) pillar/g,function(_,c){return {'年':'Year','月':'Month','日':'Day','时':'Hour'}[c]+' pillar';}); t=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); return '<div class="g7r">'+(zh()&&h.quote?'<b>'+esc(h.quote)+'</b>':'')+'<p>'+t+'</p></div>'; }
+
+  function organ(d){ return ORGAN[d.bo?d.bo.e:(SE[d.ls]+2)%5][zh()?0:1]; }
+  /* 应期：流年当令的月、冲流年的月、体字同气的月 */
+  var MZ=[12,1,2,3,4,5,6,7,8,9,10,11],ME=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function months(d){ if(!d.bo) return ''; var a=[d.lb,m12(d.lb+6)]; for(var i=0;i<12;i++) if(SE[BMAIN[i]]===d.bo.e&&d.bo.e!==2) a.push(i); if(d.bo.e===2) a.push(d.bo.v); a=a.filter(function(v,i){return a.indexOf(v)===i;}).sort(function(p,q){return m12(p-2)-m12(q-2);});
+    return L('最容易应在：'+a.map(function(v){return B[v]+'月（约 '+MZ[v]+' 月）';}).join('、')+'。',' Months to watch: around '+a.map(function(v){return ME[MZ[v]-1];}).join(', ')+'.'); }
+  function theme(d){ var z=zh(),a=TH[d.g][(v7(SE[d.ls])>=0?0:1)+(z?0:2)],c=TH[d.gb][(v7(SE[BMAIN[d.lb]])>=0?0:1)+(z?0:2)];
+    if(d.g===d.gb&&a===c) return '<p><b>'+L('全年','All year')+'</b>'+L('（',' (')+d.gz+' '+(z?SS[d.g]:SSE[d.g])+L('）',') ')+a+L('。','.')+'</p>'; return '<p><b>'+L('上半年','First half')+'</b>'+L('（',' (')+S[d.ls]+' '+(z?SS[d.g]:SSE[d.g])+L('）',') ')+a+L('。','. ')+'</p><p><b>'+L('下半年','Second half')+'</b>'+L('（',' (')+B[d.lb]+' '+(z?SS[d.gb]:SSE[d.gb])+L('）',') ')+c+L('。','.')+'</p>'; }
+  function kidTheme(){ return '<p>'+L('还小，这一年的好坏多半应在身体、学习和家里大人身上。','Still a child: the year shows up in health, school and the adults at home.')+'</p>'; }
+  function top(d){ return ORDER.filter(function(k){return d.lv[k]>=4;}).sort(function(a,b0){return d.lv[b0]-d.lv[a];}); }
+  /* ── 化解：颜色、方位、化冲生肖、今年家里不能动的方位 ── */
+  var FIX=[
+   {c:['绿、青','green and teal'],d:['东、东南','east and southeast'],o:['绿植、木头、棉麻','plants, wood, cotton and linen'],do_:['早起、散步、跟花草打交道','early mornings, walks, looking after plants']},
+   {c:['红、紫、橙','red, purple and orange'],d:['南','south'],o:['灯、蜡烛、暖光','lamps, candles, warm light'],do_:['晒太阳、运动出汗、见朋友','sunlight, sweat, seeing people']},
+   {c:['黄、咖、米色','yellow, brown and beige'],d:['西南、东北','southwest and northeast'],o:['陶瓷、石头','ceramic and stone'],do_:['按时吃饭、早睡、做事一步一步来','regular meals, early nights, one step at a time']},
+   {c:['白、银、金','white, silver and gold'],d:['西、西北','west and northwest'],o:['金属饰品、钟表','metal jewelry, a clock'],do_:['收拾东西、断舍离、把话说清楚','tidying, letting go of things, plain speech']},
+   {c:['黑、深蓝','black and navy'],d:['北','north'],o:['水杯常满、鱼缸或水景','a full glass of water, a small fountain or tank'],do_:['喝水、泡脚、安静独处','water, foot baths, quiet time alone']}];
+  var SX=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'],SXE=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+  var DIR8=[['北','north'],['东北','northeast'],['东北','northeast'],['东','east'],['东南','southeast'],['东南','southeast'],['南','south'],['西南','southwest'],['西南','southwest'],['西','west'],['西北','northwest'],['西北','northwest']];
+  var STAR9=[['中间','the center'],['西北','northwest'],['西','west'],['东北','northeast'],['南','south'],['北','north'],['西南','southwest'],['东','east'],['东南','southeast']];
+  function fei(y,n){ var c=(((2-(y-2024))%9)+9)%9+1; return STAR9[(n-c+9)%9]; }
+  /* 这一年最该用的五行：先找喜用里能把忌神泄掉或克住的，没有就用喜用第一个 */
+  function useEl(b,d){ if(d.bo&&v7(d.bo.e)>=0) return d.bo.e; var xi=Array.from(b.x.xi).filter(function(e){return v7(e)>0;}),bad=[SE[d.ls],SE[BMAIN[d.lb]]].filter(function(e){return v7(e)<0;}); if(!xi.length) return SE[b.ds];
+    for(var i=0;i<bad.length;i++){ var x=SHENG5[bad[i]]; if(v7(x)>0) return x; }
+    for(i=0;i<bad.length;i++){ var k=(bad[i]+3)%5; if(v7(k)>0) return k; }
+    return b.x.ce!=null&&v7(b.x.ce)>0?b.x.ce:xi[0]; }
+  function fixHTML(b,d){
+    var z=zh()?0:1,e=useEl(b,d),f=FIX[e],EN=[['木','Wood'],['火','Fire'],['土','Earth'],['金','Metal'],['水','Water']],clash=b.br.filter(function(v){return ch(d.lb,v);}),li=[];
+    var no={0:['南','south'],1:['东','east'],2:['北','north'],3:['西','west']}[grp3(d.lb)];
+    var sui=DIR8[d.lb],po=DIR8[m12(d.lb+6)],wu=fei(d.y,5),bi=fei(d.y,2),good=fei(d.y,9),go=f.d[z],avoid=[wu,sui,no].map(function(v){return v[0];}),clean=f.d[0].split('、').filter(function(v){return avoid.indexOf(v)<0;});
+    li.push('<b>'+L('这一年用“'+EN[e][0]+'”来帮你','Lean on '+EN[e][1]+' this year')+'</b>'+L('。穿戴多用','. Wear ')+f.c[z]+L('；身边放','; keep around you ')+f.o[z]+L('；平时多','; do more of: ')+f.do_[z]+L('。','.'));
+    li.push('<b>'+L('搬家、换工位、出远门','Moving, a new desk, a long trip')+'</b>'+L('：优先往'+go+'走（以你现在住的地方为中心）。',': head '+go+', measured from where you live now. ')+(clean.length<f.d[0].split('、').length?L('不过今年'+f.d[0].split('、').filter(function(v){return avoid.indexOf(v)>=0;}).join('、')+'有凶煞，'+(clean.length?'改走'+clean.join('、')+'更稳':'大搬动最好错开这一年')+'。',clean.length?'Part of that carries a bad star this year, so choose the cleaner side: '+clean.map(function(c){var q=STAR9.filter(function(s){return s[0]===c;})[0];return q?q[1]:c;}).join(', ')+'.':'That side carries a bad star this year, so put off a big move if you can.'):''));
+    if(clash.length){ var h1=[0,1,2,3,4,5,6,7,8,9,10,11].filter(function(v){return he(v,d.lb);})[0]; li.push('<b>'+L('化冲','Easing the clash')+'</b>'+L('：这一年冲，老办法是“以合解冲”，带一个'+SX[h1]+'的小挂件，或把它放在床头。',': the old way is to answer a clash with a match: carry a small '+SXE[h1]+' charm, or keep one by the bed.')); }
+    li.push('<b>'+L('家里今年别动土的方位','Leave these sides of the house alone this year')+'</b>'+L('：'+wu[0]+'（五黄，最凶）、'+sui[0]+'（太岁）、'+no[0]+'（三煞）。不装修、不钻墙、不大搬家具。病符在'+bi[0]+'，睡在那边的人要多注意身体，放一件铜器或金属的东西压一压。出远门、搬家也少往'+sui[0]+'和'+po[0]+'这两头走。',': '+wu[1]+' (Five Yellow, the worst), '+sui[1]+' (the Year Lord) and '+no[1]+' (Three Killings). No renovation, drilling or moving heavy furniture. The Illness star sits in the '+bi[1]+': whoever sleeps there should mind their health; a brass or metal object is the usual remedy. For long trips and moves, avoid '+sui[1]+' and '+po[1]+' too.'));
+    li.push('<b>'+L('今年的喜位','This year’s bright spot')+'</b>'+L('在'+good[0]+'：放一盏灯或一盆红花，常去坐坐。',' is the '+good[1]+': put a lamp or a red plant there and use it often.'));
+    return '<h5>'+L('化解和风水提示','Remedies and feng shui')+'</h5><ul class="g7ul">'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><p>'+L('不知道家里哪边是哪边？打开 ','Not sure which side is which? Open ')+'<a href="https://qicompass.app/" target="_blank" rel="noopener">Qi Compass</a>'+L('，手机平放就能量出方位；想看房子周围的山水，用 ',' and lay your phone flat; to see the land around a house, use ')+'<a href="https://qimap.app/" target="_blank" rel="noopener">Qi Map</a>'+L('。','.')+'</p><p class="g7note">'+L('颜色、方位是老祖宗的办法，图个安心。真正管用的是上面“怎么防”那几条，先做那个。','Colors and directions are tradition, for peace of mind. The practical steps above come first.')+'</p>'; }
+  function line(d){ var t=top(d).slice(0,2).map(function(k){return cat(k,d)[zh()?'z':'e'];}); var a=t.length&&d.risk>=4?L('防：','Watch: ')+t.join(L('、',', ')):'';
+    var g=d.G[0]&&d.luck>=5?L('利：','Good: ')+(zh()?d.G[0].q:d.G[0].qe).replace(/^(命宫流年见|Life Palace year star, )/,'').split(/[，,:：]/)[0]:''; return [a,g].filter(Boolean).join(L('；','; '))||L('平稳的一年','A quiet year'); }
+  function yearHTML(b,d){
+    var z=zh(),t=top(d),h='<div class="g7th">'+(d.age<14?kidTheme():theme(d))+'</div>';
+    if(t.length){ h+='<h5>'+L('这一年要防什么','What to guard against')+'</h5>'+t.map(function(k){ var n=d.lv[k],c=cat(k,d);
+      return '<div class="g7c"><div class="g7ch"><b>'+c[z?'z':'e']+'</b><span class="g7bar"><i style="width:'+n*10+'%;background:'+col(n)+'"></i></span><em style="color:'+col(n)+'">'+n+'/10</em></div><p>'+c.m[z?0:1]+(k==='ill'?L('重点看：','Mainly: ')+organ(d)+L('。','.')+months(d):'')+'</p><p class="g7f"><b>'+L('怎么防：','Do this: ')+'</b>'+c.f[z?0:1]+'</p></div>'; }).join(''); }
+    else h+='<p class="g7f">'+L('没有哪一类灾特别突出，照常过日子就好。','No single kind of trouble stands out. Live normally.')+'</p>';
+    if(d.R.length) h+='<h5>'+L('断语和依据','The sayings and why')+'</h5>'+d.R.map(function(r){ return '<div class="g7r bad"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。应在：','. Shows up as: ')+r.c.filter(function(k){return d.lv[k]>1;}).map(function(k){return cat(k,d)[z?'z':'e'];}).join(L('、',', '))+'</p></div>'; }).join('');
+    h+='<h5>'+L('春夏秋冬，哪一段要小心','Season by season')+'</h5><div class="g7sea">'+seasons(b,d.lb).map(function(p,i){ var a=CG[p[0]],c=CG[p[1]],n=a[2]+c[2],q=n<=-3?['小心','careful','#c0392b','#fbe3df']:n<0?['留神','watch','#a8720c','#fbefd2']:n===0?['平','even','#5d5142','#ece5da']:['顺','good','#2f7d49','#e3f1e4'];
+      return '<div><b>'+(z?SEA[i][0]:SEA[i][2])+'<small>'+(z?SEA[i][1]:SEA[i][3])+'</small></b><span>'+(p[0]===p[1]?a[z?0:1]+L('：',': ')+a[z?3:4]:a[z?0:1]+L('：',': ')+a[z?3:4]+L('；后半段','; then ')+c[z?0:1]+L('：',': ')+c[z?3:4])+L('。','.')+'</span><em style="color:'+q[2]+';background:'+q[3]+'">'+q[z?0:1]+'</em></div>'; }).join('')+'</div>';
+    var n9=nine(d.age,b.male); h+='<p class="g7f">'+L('九星照命：虚岁 '+(d.age+1)+'，'+n9[0]+'值年，'+n9[3]+'。','Nine Stars: '+n9[1]+' watches over this age. '+n9[4][0].toUpperCase()+n9[4].slice(1)+'.')+'</p>';
+    h+=fixHTML(b,d);
+    if(d.G.length) h+='<h5>'+L('这一年的好处','What helps')+'</h5>'+d.G.map(function(r){ return '<div class="g7r good"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。','.')+'</p></div>'; }).join('');
+    var ex=diff(mp(d.lk,d.gz),mp(d.lk,null),d.age); if(ex.length) h+='<h5>'+L('盲派应期','Old-master timing notes')+'</h5>'+ex.map(hitHTML).join('');
+    return h; }
+  /* 精确交运：三天一岁，顺数到下一个节、逆数到上一个节 */
+  function jiao(li){ try{ var m=chart.meta,Y=+m.y,M=+m.m,D=+m.d,H=(+m.h||0)+(+m.min||+m.mi||0)/60,f=(chart.P[0][1]%2===0)===!!chart.male,T=function(y,mo){return Date.UTC(y,mo-1,window.termDay(y,mo),window.termHour(y,mo));},b0=Date.UTC(Y,M-1,D,H),t=T(Y,M),k;
+      if(f){ k=b0<t?t:(M===12?T(Y+1,1):T(Y,M+1)); } else { k=b0>=t?t:(M===1?T(Y-1,12):T(Y,M-1)); }
+      var s=new Date(b0+Math.abs(k-b0)/3*365.25); return [s.getUTCFullYear()+li*10,s.getUTCMonth()+1]; }catch(e){ return null; } }
+  function decadeNotes(b,l,li){
+    var g=S.indexOf(l.gz[0]),br=B.indexOf(l.gz[1]),s=san(),o=[],W=[['父母长辈这十年身体有大关，多照应','elders face a serious turn this decade; stay close'],['婚姻、兄弟姐妹和工作容易起变化','marriage, siblings and work shift'],['自己和另一半都要动，要么成要么散','you and your partner both change: together or apart'],['孩子、晚辈和手脚要多操心','children, juniors, hands and feet need care']];
+    function add(z0,e0,w,we){ o.push('<div class="g7r bad"><b>'+L(z0,e0)+'</b><p>'+L(w+'。',we[0].toUpperCase()+we.slice(1)+'.')+'</p></div>'); }
+    b.P.forEach(function(p,i){ if(p[0]===g&&p[1]===br) add('大运伏吟'+PZ[i],'The decade repeats your '+PE[i],W[i][0],W[i][1]); else if(ch(p[1],br)&&(sha(p[0],g)||sha(g,p[0]))) add('大运反吟'+PZ[i],'The decade fights your '+PE[i],W[i][0],W[i][1]); });
+    [['tai','胎元','Conception Pillar','身体底子受考验，体检别省','your constitution is tested; don’t skip check-ups'],['ming','命宫','Life Palace','事业容易换方向，别把路走死','work changes direction; keep a second road open'],['shen','身宫','Body Palace','财进财出，存得住比挣得多重要','money moves both ways; keeping it matters more than making it']].forEach(function(k){ var p=s[k[0]]; if(p[0]===g&&p[1]===br) add('大运伏吟'+k[1],'The decade repeats your '+k[2],k[3],k[4]); else if(ch(p[1],br)) add('大运冲'+k[1],'The decade strikes your '+k[2],k[3],k[4]); });
+    var lim=b.P[Math.min(3,li>>1)],pi=Math.min(3,li>>1); if((ch(lim[1],br)||chuan(lim[1],br))&&!(ch(lim[1],br)&&(sha(lim[0],g)||sha(g,lim[0])))) add('运限相'+(ch(lim[1],br)?'冲':'穿'),'The decade clashes with the pillar in charge of these years','这十年正归'+PZ[pi]+'管，'+W[pi][0],W[pi][1]);
+    var YN=yun(b,[g,br]); if(YN.flow) o.push('<div class="g7r good"><b>'+L('大运顺生到体','The decade flows toward your body')+'</b><p>'+L(l.gz+'一路生下来，最后生到体字'+B[YN.o.v]+'。这十年遇到冲克，多半应在搬家、换环境，不容易成大病。',l.gz+' feeds step by step into '+B[YN.o.v]+': clashes show up as moves rather than illness.')+'</p></div>'); else if(YN.bury) add('大运厚重埋体','The decade buries your body character','生体的五行太多反而埋住'+B[YN.o.v]+'，遇火土重的年份要顾身体','too much of what feeds it smothers '+B[YN.o.v]+'; mind your health in heavy years');
+    if(ch(br,b.br[3])||ch(br,b.br[1])) o.push('<div class="g7r"><b>'+L('大运冲动家门','The decade shakes the front door')+'</b><p>'+L('冲'+(ch(br,b.br[3])?'时柱':'月柱')+'，这十年搬家、迁徙、换学校换单位的事多。','Expect moves, relocation, and changes of school or job.')+'</p></div>');
+    var KB=ty(b).bo,jd=ju(br,b.br),BZ=['木','火','土','金','水'],BN=['Wood','Fire','Earth','Metal','Water']; if(jd===KB.e||(jd>=0&&(jd+1)%5===KB.e)) o.push('<div class="g7r good"><b>'+L('大运合局护体','This decade shields your body')+'</b><p>'+L('大运'+B[br]+'凑成'+BZ[jd]+'局，护住体字'+B[KB.v]+'，这十年身体有靠；逢冲破这个局的年份再当心。',B[br]+' completes a '+BN[jd]+' alliance around '+B[KB.v]+': sturdier health, except in years that break the alliance.')+'</p></div>');
+    else if(chuan(br,KB.v)||ch(br,KB.v)||((SE[BMAIN[br]]+2)%5===KB.e&&grp3(br)!==grp3(KB.v)&&!he(br,KB.v))) add('大运伤体','The decade presses on your body','体字'+B[KB.v]+'被大运'+B[br]+(chuan(br,KB.v)?'穿':ch(br,KB.v)?'冲':'克')+'，这十年把身体放在前面','your body character '+B[KB.v]+' is under pressure, so health comes first');
+    if(({6:8,0:2,1:3,7:9})[b.ds]===br&&b.P[2][1]===br) add('走运上禄堂，夫妻各自忙','The decade reaches your own seat of strength','自己太强，另一半受累，多让一步','you grow strong and your partner pays for it; give way more often');
+    if(l.gz[0]==='甲'&&l.age>5) add('行运换甲，上坎上坡','Changing into a Jia decade: a steep step','十个天干重新开头，头两年变动最大，稳住再出手','the stems start over; the first two years shift most, so steady yourself first');
+    return o.length?'<h5>'+L('这步运跟你的命盘怎么碰','How this decade meets your chart')+'</h5>'+o.join(''):''; }
+  function chip(n,l){ return '<span class="g7n" style="color:'+col(n)+';background:'+bg(n)+'">'+l+' '+n+'</span>'; }
+  function gchip(n){ return '<span class="g7n" style="color:#2f6d8f;background:#e0eef5">'+L('喜','luck')+' '+n+'</span>'; }
+
+  /* ── 胎元 命宫 身宫 文案 ── */
+  var STAR=[
+   ['天贵星','斯文有主见，跟朋友伴侣感情长久；太坚持己见时会显得怪。累了先顾心脏和睡眠','refined and loyal; stubborn at times. When tired, mind heart and sleep'],
+   ['天厄星','早年离家辛苦，靠自己打下来，越老越稳；说话别太冲。留意膝盖、风湿和皮肤','hard early years, self-made, steadier with age; soften the tone. Watch knees and skin'],
+   ['天权星','目光准，能掌事，人缘好，中年有权；爱抄近路。留意大腿、臀部和血液循环','sharp, takes charge, well liked, real say in midlife. Watch hips and circulation'],
+   ['天赦星','大方仗义，看人很透，不服管；年轻时易为小事动怒。留意肾和下半身','generous, sees through people, hates being managed. Watch kidneys and lower body'],
+   ['天如星','机灵多变，爱替人出头排解，感情容易有波折；别把别人的事都揽下来。留意腰背和肾','quick and helpful, love has turns; don’t carry everyone’s troubles. Watch lower back'],
+   ['天文星','心细文笔好，传统说女命有好伴侣；容易挑剔，想太多。留意肠胃','careful, good with words; can be picky and overthink. Watch the gut'],
+   ['天福星','志气高，大事能化小，一生不太缺吃穿；放下架子就能成。留意腰背和心脏','ambitious, steady comfort; drop the pride and it works. Watch back and heart'],
+   ['天驿星','外表随和，心里要强，多走动，离开老家才安定。留意胃','gentle outside, strong inside; settles far from home. Watch the stomach'],
+   ['天孤星','反应快，点子新，忽而自信忽而怀疑；不宜早婚，做事要有头有尾。留意肺和气管','fast and original, swings between sure and unsure; marry later, finish things. Watch the lungs'],
+   ['天秘星','话不多，直，重情，爱山水；贪多容易吃亏，要有个敢说真话的朋友。留意喉咙和气管','quiet, direct, loves nature; greed costs. Keep an honest friend. Watch the throat'],
+   ['天艺星','动作快，有手艺，说干就干；缺点是没耐心。留意头痛和血压','skilled, fast to act, short on patience. Watch headaches and blood pressure'],
+   ['天寿星','心软，热心，肯帮人，不计较钱；太热情会被误会。留意关节','kind, generous, careless with money; warmth can be misread. Watch the joints']];
+  var PAL={
+   tai:{z:'胎元',e:'Conception Pillar',d:['看身体底子、父母和祖家：娘胎里带来的东西。','Your constitution, parents and roots: what you were born with.'],
+    t:[['底子硬，小时候皮实，家里兄弟姐妹或亲戚多','A sturdy start; many siblings or relatives around'],['胎里带着灵气，嘴巧手巧，小时候好带','Born bright, quick with words and hands'],['家里有些底子，或母亲怀你时操心钱','The family had some means, or worried about money while expecting you'],['家教严，小时候管得紧，身体要多照看','A strict home, a watched childhood; health needed care'],['母亲或外婆这边帮得多，天生肯学','Strong help from your mother’s side; a born learner']]},
+   ming:{z:'命宫',e:'Life Palace',d:['看事业能做多大，管前半生：别人第一眼看到的你，也是你的志向。','Work and ambition, the first half of life: how you come across and how far you go.'],
+    t:[['骨子里不服输，适合自己当家作主','Won’t be beaten; best as your own boss'],['靠才华和口才立门户','Builds a name on talent and speech'],['眼里有机会，一生的功课在钱上','An eye for openings; money is the lifelong lesson'],['要面子、有担当，适合有名分的位置','Pride and duty; suits a role with a title'],['靠学问、名声和贵人安身','Settles through learning, reputation and helpers']]},
+   shen:{z:'身宫',e:'Body Palace',d:['看财源大小，管后半生：你真正能抓到手里的东西。','Money and results, the second half of life: what actually lands in your hands.'],
+    t:[['中年靠朋友同行成事，也容易被他们分走','Midlife results come through peers, and peers take a share'],['中年以后靠手艺作品吃饭，越做越自在','After midlife, craft and work feed you'],['中年重心在挣钱置业','Midlife centers on earning and owning'],['中年担子重，管人管事，身体要顾','Midlife is heavy with responsibility; mind your health'],['中年以后往学、教、修行、不动产上走','Midlife turns to study, teaching, faith or property']]}
+  };
+  function grp(g){ return g>>1; }
+  function sanHTML(b){
+    var z=zh(),s=san(),kong=function(br){ var k=m12(b.P[2][1]-b.ds); return br===m12(k+10)||br===m12(k+11); };
+    return ['tai','ming','shen'].map(function(k){ var p=s[k],d=PAL[k],g1=godIdx(b.ds,p[0]),g2=godIdx(b.ds,BMAIN[p[1]]),v=v7(SE[p[0]])+v7(SE[BMAIN[p[1]]]),rel=[];
+      b.br.forEach(function(br,i){ var w=ch(p[1],br)?['冲','clashes with']:he(p[1],br)?['合','joins']:chuan(p[1],br)?['穿','harms']:p[1]===br?['同','matches']:null; if(w) rel.push([PZ[i]+w[0],w[1]+' your '+PE[i],w[0]]); });
+      var bad=rel.filter(function(r){return r[2]==='冲'||r[2]==='穿';}),ok=rel.filter(function(r){return r[2]==='合';});
+      var nay=''; try{ nay=(typeof NAYIN_NAME!=='undefined')?NAYIN_NAME[0]:''; }catch(e){}
+      return '<div class="g7p"><div class="g7ph"><b>'+d[z?'z':'e']+'</b><span class="g7gz">'+S[p[0]]+B[p[1]]+'</span><small>'+(z?SS[g1]+' · '+SS[g2]:SSE[g1]+' · '+SSE[g2])+(kong(p[1])?L(' · 空亡',' · empty'):'')+'</small></div><p class="g7d">'+d.d[z?0:1]+'</p><p>'
+        +d.t[grp(g2)][z?0:1]+L('。','. ')+(k==='ming'?L('命宫落'+B[p[1]]+'，古书叫'+STAR[p[1]][0]+'：'+STAR[p[1]][1]+'。','In '+B[p[1]]+', the old books say: '+STAR[p[1]][2]+'. '):'')
+        +(v>=1?L('这一宫是你的喜神，得它的力，越走越有帮衬。','This palace carries favorable elements: it helps you more with time.'):v<=-1?L('这一宫带忌神，这方面要自己多出力，别指望现成的。','This palace carries unfavorable elements: you’ll have to work for what it offers.'):L('这一宫好坏参半，看大运引动哪一边。','Mixed: the decade decides which side wakes up.'))+'</p>'
+        +(function(){ var m=(g1>=4&&g1<=7)||g1>=8, a=SE[p[0]],c2=SE[BMAIN[p[1]]],what={2:['财','money'],3:['官','position'],4:['印','learning']}[g1>>1]; if(!what||kong(p[1])) return kong(p[1])?'<p class="g7f">'+L({tai:'胎元空亡：跟祖家缘分浅，多半离开出生地发展。',ming:'命宫空亡：名头看着有，要自己一步步坐实。',shen:'身宫空亡：钱过手不留，要靠强制存钱、买看得见的东西守住。'}[k],{tai:'It is empty: loose ties to the old home; you grow elsewhere.',ming:'It is empty: titles look bigger than they are until you make them real.',shen:'It is empty: money passes through; automatic saving and solid things hold it.'}[k])+'</p>':'';
+          var up=SHENG5[c2]===a||c2===a,cut0=(c2+2)%5===a; return up?'<p class="g7f">'+L('天干是'+what[0]+'，脚下又有根，这份'+what[0]+'坐得稳。','The stem brings '+what[1]+' and stands on firm ground, so it lasts.')+'</p>':cut0?'<p class="g7f">'+L('天干是'+what[0]+'，可惜被下面的地支克住，要打个折扣，得来慢。','The stem brings '+what[1]+', but the branch below undercuts it: slower and smaller.')+'</p>':''; })()
+        +(k==='tai'&&(p[1]===b.br[2]||p[1]===b.br[3])?'<p class="g7f">'+L('胎元跟'+(p[1]===b.br[2]?'日':'时')+'支相同，老话说这样的人一生要多顾身体，四肢关节尤其要保养。','It shares a branch with your '+(p[1]===b.br[2]?'day':'hour')+': the old advice is to look after your body, joints most of all.')+'</p>':'')
+        +(bad.length?'<p class="g7f">'+L('它跟命局'+bad.map(function(r){return r[0];}).join('、')+'，这一处不稳：'+{tai:'小时候身体或家里有过波折，换季要多注意。',ming:'主意常变，住处和方向容易换几次。',shen:'做事容易半路改道，中年有一次大转弯。'}[k],'It '+bad.map(function(r){return r[1];}).join(' and ')+': '+{tai:'a bumpy start in health or at home.',ming:'plans and addresses change several times.',shen:'work changes course midway; expect one big turn in midlife.'}[k])+'</p>':'')
+        +(ok.length?'<p class="g7f">'+L('它跟命局'+ok.map(function(r){return r[0];}).join('、')+'，有牵有靠，这一处比较稳。','It '+ok.map(function(r){return r[1];}).join(' and ')+': steadier ground here.')+'</p>':'')+'</div>'; }).join('')
+      +'<p class="g7note">'+L('胎元按月柱干进一、支进三；命宫、身宫按月支和时支推，用五虎遁配天干。生在每月中气以后的人，有的师傅会按下个月起命宫，结果会差一宫。时辰不准，命宫身宫也会跟着变。','Conception Pillar: month stem +1, branch +3. Life and Body Palaces are counted from the month and hour. Some teachers switch months at mid-month, which moves the palace by one. A wrong birth hour changes both.')+'</p>'; }
+
+  /* 做功（段建业）：体=日主印禄比劫，用=财官，食伤两可；主位（日时）与宾位（年月）的体用相作用。主体宾用为正向，主用宾体为反向 */
+  function gong(b){
+    var cls=function(g){return g<2||g>7?'t':g<4?'s':'y';},best=null,XG=[[1,10],[10,7],[1,7],[2,5],[5,8],[2,8],[0,3]];
+    [3,2].forEach(function(h){ [1,0].forEach(function(q){ var a=b.br[h],c=b.br[q],ga=b.gb[h],gc=b.gb[q],x=cls(ga),y=cls(gc); if(x===y||(x==='s'&&y==='s')) return;
+      var ea=SE[BMAIN[a]],ec=SE[BMAIN[c]],r=null; if(ch(a,c)) r=['冲','striking',5]; else if(chuan(a,c)) r=['穿','wearing down',4.5]; else if(he(a,c)||ANHE.some(function(v){return (v[0]===a&&v[1]===c)||(v[1]===a&&v[0]===c);})) r=['合','binding',4]; else if(XG.some(function(v){return (v[0]===a&&v[1]===c)||(v[1]===a&&v[0]===c);})) r=['刑','grinding',3.5]; else if((ea+2)%5===ec) r=['克','controlling',3]; else if((ec+2)%5===ea) r=['反被克','held down by',1.5]; if(!r) return;
+      var rev=x==='y'||(x==='s'&&y==='t'),s=r[2]+(x==='s'||y==='s'?-.8:0)+(q===1?.3:0); if(!best||s>best.s) best={s:s,h:h,q:q,a:a,c:c,ga:ga,gc:gc,r:r,rev:rev}; }); });
+    return best; }
+
+  /* ── 体用喜忌卡片 ── */
+  function tyHTML(b){
+    var z=zh(),K=ty(b),EZ=['木','火','土','金','水'],EE=['Wood','Fire','Earth','Metal','Water'],me=SE[b.ds],yin=(me+4)%5,Y=b.yin,xi=[0,1,2,3,4].filter(function(e){return v7(e)>0;}),ji=[0,1,2,3,4].filter(function(e){return v7(e)<0;}),main=(K.weak?(Y&&Y.bad?[(me+2)%5]:[yin,me]):[(me+1)%5,(me+2)%5,(me+3)%5]).filter(function(e){return xi.indexOf(e)>=0;}),sub=xi.filter(function(e){return main.indexOf(e)<0;}),nm=function(a){return a.map(function(e){return (z?EZ:EE)[e];}).join(L('、',', '));};
+    var G=function(o){return z?SS[o.g]:SSE[o.g];},host=function(o){return o.i>=2?L('主位，是自己的','your own seat'):L('宾位，是外面的、家里给的','the guest seat: family or outside');},bad=function(v){ return B[m12(v+6)]+L('（冲）、',' (strike), ')+B[(19-v)%12]+L('（穿）',' (harm)'); };
+    var h='<div class="g7p"><div class="g7ph"><b>'+L('喜忌','What helps and what hurts')+'</b><small>'+L(K.weak?'日主偏弱':'日主偏旺',K.weak?'self on the weak side':'self on the strong side')+'</small></div><p>'+L('最喜 ','Best: ')+'<b>'+nm(main.length?main:xi)+'</b>'+(main.length&&sub.length?L('，其次 ','; next: ')+nm(sub):'')+L('；忌 ','; avoid: ')+'<b>'+(ji.length?nm(ji):L('没有特别忌的','nothing in particular'))+'</b>'+L('。','.')+'</p></div>';
+    var o=K.bo,ke1=(o.e+3)%5,xie=(o.e+1)%5;
+    if(Y) h+='<div class="g7p"><div class="g7ph"><b>'+L('印：帮你还是拖你','The Mentor star: help or drag')+'</b></div><p>'+(Y.bad?L('<b>拖你。</b>别人看你身弱，会说喜'+EZ[yin]+'来生，但在你这个盘里它是忌神：','<b>Drag.</b> A quick reading says a weak self wants '+EE[yin]+', but in this chart it works against you: '):Y.s>=1.5?L('<b>帮你。</b>','<b>Help.</b> '):L('<b>半帮半拖。</b>','<b>Half and half.</b> '))+Y.w.slice().sort(function(p,q){return Y.bad?p[0]-q[0]:q[0]-p[0];}).map(function(r){return r[z?1:2];}).join(L('；','; '))+L('。','.')+'</p></div>';
+    h+='<div class="g7p"><div class="g7ph"><b>'+L('体：你的身子和本钱','Body: your health and your own ground')+'</b></div><p>'+L(PZ[o.i]+'的<b>'+B[o.v]+EZ[o.e]+'</b>，在主位，是自己身上的，也是盘里最单薄的一处。对应'+ORGAN[o.e][0]+'。','<b>'+B[o.v]+'</b> ('+EE[o.e]+') in the '+PE[o.i]+', your own seat and the thinnest spot. It stands for '+ORGAN[o.e][1]+'.')+'</p><p class="g7f">'+L('体怕克、怕泄、怕穿：'+EZ[ke1]+'年来克，'+EZ[xie]+'年来泄，'+B[(19-o.v)%12]+'年来穿，'+B[m12(o.v+6)]+'年来冲。这几种年份先顾身体，哪怕运气正好。','It fears being attacked, drained or worn through: '+EE[ke1]+' years attack, '+EE[xie]+' years drain, '+B[(19-o.v)%12]+' harms, '+B[m12(o.v+6)]+' clashes. In those years look after your health first, even when luck is good.')+'</p></div>';
+    var gs0=guard(b,o); h=h.replace(/<\/div>$/,'')+'<p class="g7f">'+(gs0.length?gs0.map(function(t){ var far=Math.abs(t.i-o.i),br0=b.br.some(function(v,i){return i!==t.i&&(ch(v,t.v)||chuan(v,t.v));}); return L('护它的字：'+PZ[t.i]+B[t.v]+(far>1?'，离得远':'，紧挨着')+(foe(b,o).some(function(x){return he(x.v,t.v)||ANHE.some(function(a){return (a[0]===x.v&&a[1]===t.v)||(a[1]===x.v&&a[0]===t.v);});})?'，又被'+B[foe(b,o)[0].v]+'绊住':'')+(br0?'，自己还被命里冲穿，帮得有限':(far>1?'，要等岁运来牵线':'，帮得上'))+'。','Its guard: '+B[t.v]+' in the '+PE[t.i]+(far>1?', far away':', right beside it')+(br0?', and under attack itself, so the help is limited':(far>1?', waiting for a year to connect them':', and it does help'))+'. '); }).join(''):L('命里没有字专门护它，平时要自己多保养。','Nothing in the chart guards it, so steady care matters.'))+'</p></div>';
+    var fs0=foe(b,o); if(fs0.length) h=h.replace(/<\/div>$/,'')+'<p class="g7f">'+L('伤它的字：'+fs0.map(function(t){return PZ[t.i]+B[t.v];}).join('、')+'。遇到年份来冲穿它，反而松快。','What works against it: '+fs0.map(function(t){return B[t.v]+' in the '+PE[t.i];}).join(', ')+'. Years that strike it bring relief.')+'</p></div>';
+    h+='<div class="g7p"><div class="g7ph"><b>'+(Y&&Y.bad?L('背后那个字：看着像靠山','The character behind you: looks like a backer'):L('根：靠什么撑腰','Root: what backs you'))+'</b></div><p>'+(K.ti?L(PZ[K.ti.i]+'的<b>'+B[K.ti.v]+'</b>（'+G(K.ti)+'），在'+host(K.ti)+(Y&&Y.bad&&K.ti.g>7?'。名义上生你，实际拖累你，别太指望它；它被冲穿的年份你反而松快。':'。最怕逢 '+bad(K.ti.v)+'。'),'<b>'+B[K.ti.v]+'</b> in the '+PE[K.ti.i]+' ('+G(K.ti)+'), '+host(K.ti)+(Y&&Y.bad&&K.ti.g>7?'. It seems to feed you but drags on you; years that strike it are a relief.':'. It fears '+bad(K.ti.v)+'.')):L('四个地支都不帮身，是借力打力的命，跟对人比单干要紧。','No branch backs you directly: whom you work with matters more than going alone.'))+'</p></div>';
+    h+='<div class="g7p"><div class="g7ph"><b>'+L('用：图的是什么','Use: what you work for')+'</b></div><p>'+(K.yo?L(PZ[K.yo.i]+'的<b>'+B[K.yo.v]+'</b>（'+G(K.yo)+'），在'+host(K.yo)+'。最怕逢 '+bad(K.yo.v)+'。','<b>'+B[K.yo.v]+'</b> in the '+PE[K.yo.i]+' ('+G(K.yo)+'), '+host(K.yo)+'. It fears '+bad(K.yo.v)+'.'):L('地支没有财官，成就多从手艺、名声和学问上来，等大运把财官带来。','No wealth or rank in the branches: results come through craft and learning, and through decades that bring them.'))+(K.yo&&K.yo.i===o.i?L(' 这个字跟“体”是同一个，身体和财官系在一处：伤了它，两头都会有事。',' This is the same character as your Body, so health and gains hang together.'):'')+'</p>';
+    var W9=gong(b); if(W9){ var need=W9.r[0]==='克'&&(b.x.W||[])[SE[BMAIN[W9.a]]]<=1; var act=W9.rev?(W9.gc>7?['拿自己做出来的成果，去治住外面那个管着你、压着你的“印”。不靠现成的靠山，靠自己站起来','using what you produce to keep outside authority and old rules in check: you rise on your own work, not on a ready-made backer']:W9.gc<2?(W9.ga<4?['把外面的伙伴和人气，变成自己的作品','turning outside company and support into your own work']:['拿自己的财和位置，压住外面来争的人','using your own means and position to hold off rivals']):['拿自己的财和名分，去驾驭外面的才华和点子','using your own means and standing to direct outside talent']):(W9.gc>=6&&W9.gc<=7?['用自己的本事去拿外面的名分和权力','using your own strength to win outside rank']:W9.gc>=4&&W9.gc<=5?['用自己的本事去拿外面的财','using your own strength to win outside wealth']:['用自己的本事去驾驭外面的才华和机会','using your own strength to direct outside talent and openings']);
+      h+='<p><b>'+L('做的功','The work')+'</b>'+L('：主位'+B[W9.a]+'（'+(z?SS[W9.ga]:'')+'）'+(W9.r[0]==='反被克'?'被宾位':W9.r[0]+'宾位')+B[W9.c]+'（'+SS[W9.gc]+'），'+(W9.rev?'叫反向做功':'叫正向做功')+'。意思是'+act[0]+'。'+(W9.r[0]==='反被克'?'眼下是外强内弱，要等岁运来扶。':need?'不过'+B[W9.a]+'自己单薄，要等帮它的年份才做得成。':''),': '+B[W9.a]+' ('+SSE[W9.ga]+') in your own seat '+(W9.r[0]==='反被克'?'is held down by ':'is '+W9.r[1]+' ')+B[W9.c]+' ('+SSE[W9.gc]+') in the guest seat, '+(W9.rev?'a reverse':'a forward')+' working chart. It means '+act[1]+'. '+(W9.r[0]==='反被克'?'The outside is stronger for now; good years tip it.':need?B[W9.a]+' is thin on its own, so it succeeds in years that back it.':''))+'</p>'; }
+    if(K.yo&&K.qi) h+='<p>'+L('中间有'+B[K.qi.v]+'（'+G(K.qi)+'）'+(K.yo.g<6?'做桥，路子是靠手艺和点子换钱。':'，跟官星相碰，说话做事要守规矩。'),B[K.qi.v]+' ('+G(K.qi)+(K.yo.g<6?') is the bridge: skill and ideas turn into money.':') rubs against rank: mind the rules and your words.'))+'</p>';
+    return h+'</div>'; }
+
+  /* ── 页面 ── */
+  var CSS='#mx267 .g7n{display:inline-block;font-weight:800;font-size:13px;border-radius:8px;padding:2px 7px;margin-left:4px;white-space:nowrap}'
+   +'#mx267 h3{font-size:18px;margin:22px 0 8px;line-height:1.3}#mx267 h5{font-size:15px;margin:16px 0 6px}#mx267 p{font-size:15px;line-height:1.65;margin:4px 0}#mx267 .g7note{font-size:13px;opacity:.78}'
+   +'#mx267 button{font-family:inherit;color:inherit;text-align:left;cursor:pointer}'
+   +'#mx267 .g7de{border:1.5px solid rgba(128,110,90,.35);border-radius:14px;margin:9px 0;overflow:hidden}#mx267 .g7dh{display:block;width:100%;background:none;border:0;padding:12px 13px}#mx267 .g7dh.now{background:rgba(192,112,74,.12)}'
+   +'#mx267 .g7t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}#mx267 .g7gz{white-space:nowrap;font-size:22px;font-weight:800;letter-spacing:.04em}#mx267 .g7t small{font-size:14px;opacity:.85}#mx267 .g7sp{margin-left:auto;font-size:14px;font-weight:700}'
+   +'#mx267 .g7s{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:9px}#mx267 .g7s span{border-radius:5px;text-align:center;font-size:12.5px;font-weight:800;padding:3px 0}#mx267 .g7s i{display:block;font-style:normal;font-weight:600;font-size:11px;opacity:.85;color:#4d4136}'
+   +'#mx267 .g7db{padding:2px 13px 13px}#mx267 .g7y{border-top:1px solid rgba(128,110,90,.3)}#mx267 .g7yh{display:block;width:100%;min-height:52px;background:none;border:0;padding:10px 0}#mx267 .g7yh .g7a{display:flex;align-items:center;gap:7px}#mx267 .g7yh b{font-size:16.5px}#mx267 .g7yh .g7l{display:block;font-size:14px;margin-top:3px;opacity:.9}#mx267 .g7yh .g7r2{margin-left:auto}'
+   +'#mx267 .g7y.now .g7yh b:first-child::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0704a;margin-left:6px;vertical-align:middle}'
+   +'#mx267 .g7yb{padding:0 0 16px}#mx267 .g7c{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(192,57,43,.07)}#mx267 .g7ch{display:flex;align-items:center;gap:9px}#mx267 .g7ch b{font-size:16px}#mx267 .g7ch em{font-style:normal;font-weight:800;font-size:15px}#mx267 .g7bar{flex:1;height:8px;border-radius:4px;background:rgba(128,110,90,.25);overflow:hidden}#mx267 .g7bar i{display:block;height:100%}'
+   +'#mx267 .g7r{padding:7px 0 7px 11px;border-left:3px solid #8a7a66;margin:7px 0}#mx267 .g7r.bad{border-color:#c0392b}#mx267 .g7r.good{border-color:#3d8a55}#mx267 .g7r b{font-size:15.5px}#mx267 .g7r p{font-size:14.5px}'
+   +'#mx267 .g7sea>div{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(128,110,90,.25)}#mx267 .g7sea b{flex:0 0 58px;font-size:15.5px}#mx267 .g7sea small{display:block;font-size:12px;font-weight:600;opacity:.8}#mx267 .g7sea span{flex:1;font-size:14.5px;line-height:1.5}#mx267 .g7sea em{font-style:normal;font-weight:800;font-size:13px;border-radius:8px;padding:3px 8px;white-space:nowrap}'
+   +'#mx267 .g7ul{margin:4px 0;padding-left:19px}#mx267 .g7ul li{font-size:15px;line-height:1.65;margin:7px 0}#mx267 a{color:#a24d24;font-weight:700}'
+   +'#mx267 .g7p{padding:12px 0;border-top:1px solid rgba(128,110,90,.3)}#mx267 .g7ph{display:flex;align-items:baseline;gap:9px}#mx267 .g7ph>b{font-size:17px}#mx267 .g7ph small{font-size:13.5px;opacity:.85}#mx267 .g7d{opacity:.8}'
+   +'#mx267 .g7top{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}#mx267 .g7top button{border:0;border-radius:11px;padding:9px 12px;font-size:14.5px;font-weight:700;min-height:44px}';
+  var open={d:null,y:null},key='';
+  function gated(){ var st=window.__mx213; return !!(st&&st.gated&&!st.owned&&window.__mx257open); }
+  function decadeText(lk){ try{ var w=document.createElement('div'); w.innerHTML=window.__daYunDeepBlock(lk,zh()); var s=w.querySelector('summary'); if(s) s.remove(); var dt=w.querySelector('details'); return dt?dt.innerHTML:''; }catch(e){ return ''; } }
+  function render(){
+    var host=document.getElementById('mx267'); if(!host||typeof chart==='undefined'||!chart||!chart.meta) return;
+    var b=base(),now=new Date(),cy=now.getFullYear()-(now.getMonth()<1||(now.getMonth()===1&&now.getDate()<4)?1:0),z=zh(),lock=gated();
+    if(open.d===null){ var c=luckOf(b,cy); open.d=c?c.age:chart.luck[0].age; open.y=cy; }
+    var all=[]; chart.luck.forEach(function(l){ for(var i=0;i<10;i++) all.push(yearCalc(b,b.by+l.age+i)); });
+    var fut=all.filter(function(d){return d.y>=cy&&d.age<=85;}),hot=fut.slice().sort(function(p,q){return q.tot-p.tot;}).slice(0,6).filter(function(d){return d.risk>=7;}).sort(function(p,q){return p.y-q.y;});
+    var hap=fut.slice().sort(function(p,q){return q.gp-p.gp||p.tot-q.tot;}).slice(0,5).sort(function(p,q){return p.y-q.y;});
+    var h='<h2>'+L('胎元、命宫、身宫','Conception, Life and Body palaces')+'</h2>'+sanHTML(b)
+     +'<h2 style="margin-top:26px">'+L('喜忌和体用','Favorable elements, Body and Use')+'</h2>'+tyHTML(b)
+     +'<h2 style="margin-top:26px">'+L('大运，一年一年看','Your decades, year by year')+'</h2><p>'+L('险：1 最平安，10 最要当心。喜：数字越大机会越多。点开大运看十年，再点哪一年看细节。','Risk: 1 is calm, 10 needs the most care. Luck: higher means more openings. Open a decade, then a year.')+'</p>';
+    if(hot.length) h+='<h3>'+L('往后最要当心的年份','Years ahead that need the most care')+'</h3><div class="g7top">'+hot.map(function(d){return '<button data-g7j="'+d.y+'" style="background:'+bg(d.risk)+';color:'+col(d.risk)+'">'+d.y+' '+d.gz+' · '+L('险','risk')+' '+d.risk+(top(d)[0]?' · '+cat(top(d)[0],d)[z?'z':'e']:'')+'</button>';}).join('')+'</div>';
+    if(hap.length) h+='<h3>'+L('往后机会最多的年份','Years ahead with the most luck')+'</h3><div class="g7top">'+hap.map(function(d){return '<button data-g7j="'+d.y+'" style="background:#e0eef5;color:#2f6d8f">'+d.y+' '+d.gz+' · '+L('喜','luck')+' '+d.luck+'</button>';}).join('')+'</div>';
+    h+='<h3>'+L('八步大运','Eight decades')+'</h3>';
+    chart.luck.forEach(function(l,li){
+      var ys=all.slice(li*10,li*10+10),y0=ys[0].y,is=open.d===l.age,cur=cy>=y0&&cy<=y0+9,gs=S.indexOf(l.gz[0]),v=v7(SE[gs])+v7(SE[BMAIN[B.indexOf(l.gz[1])]]);
+      h+='<div class="g7de"><button class="g7dh'+(cur?' now':'')+'" data-g7d="'+l.age+'" aria-expanded="'+is+'"><span class="g7t"><span class="g7gz">'+l.gz+'</span><b>'+y0+'–'+(y0+9)+'</b><small>'+l.age+'–'+(l.age+9)+L('岁',' yrs')+' · '+(z?SS[godIdx(b.ds,gs)]+'运':SSE[godIdx(b.ds,gs)])+(cur?L(' · 现在',' · now'):'')+'</small><span class="g7sp" style="color:'+(v>0?'#2f7d49':v<0?'#b5502f':'#7a6a55')+'">'+(v>0?L('顺风','tailwind'):v<0?L('逆风','headwind'):L('有得有失','mixed'))+'</span></span>'
+        +'<span class="g7s">'+ys.map(function(d){return '<span style="background:'+bg(d.risk)+';color:'+col(d.risk)+'">'+d.risk+'<i>'+(''+d.y).slice(2)+'</i></span>';}).join('')+'</span></button>';
+      if(is){ h+='<div class="g7db">';
+        if(!lock){ h+='<h5>'+L('这十年的大方向','The ten years in outline')+'</h5>'+(jiao(li)?'<p class="g7f">'+L('交运：约 '+jiao(li)[0]+' 年 '+jiao(li)[1]+' 月。','Starts around '+ME[jiao(li)[1]-1]+' '+jiao(li)[0]+'.')+'</p>':'')+decadeText(l)+decadeNotes(b,l,li); var dh=diff(mp(l,null),mp(null,null),l.age); if(dh.length) h+='<h5>'+L('盲派看这步运','Old-master notes on this decade')+'</h5>'+dh.map(hitHTML).join(''); }
+        h+='<h5>'+L('一年一年看','Year by year')+'</h5>';
+        ys.forEach(function(d){ var o=open.y===d.y; h+='<div class="g7y'+(d.y===cy?' now':'')+'" id="g7y'+d.y+'"><button class="g7yh" data-g7y="'+d.y+'" aria-expanded="'+o+'"><span class="g7a"><b>'+d.y+' '+d.gz+'</b><small>'+d.age+L('岁',' yrs')+'</small><span class="g7r2">'+chip(d.risk,L('险','risk'))+gchip(d.luck)+'</span></span><span class="g7l">'+line(d)+'</span></button>';
+          if(o) h+='<div class="g7yb">'+(lock&&d.y!==cy?'<div style="padding:12px;border-radius:12px;background:rgba(192,112,74,.1);text-align:center"><p>'+L('今年免费看。其他年份的细批是会员内容。','This year is free. The other years’ full notes are in Plus.')+'</p><button data-g7pay="1" style="border:0;border-radius:13px;padding:11px 18px;font-weight:700;font-size:15px;color:#fff;background:#b0603b;margin-top:6px">'+L('免费试用 3 天','Try 3 days free')+'</button></div>':'<p><b style="color:'+col(d.risk)+'">'+L('这一年风险 ','Risk ')+d.risk+'/10 · '+word(d.risk)+'</b></p>'+yearHTML(b,d))+'</div>';
+          h+='</div>'; });
+        h+='</div>'; }
+      h+='</div>'; });
+    h+='<p class="g7note">'+L('流年从立春（2 月 4 日前后）算起。评级是按传统断法一条条加出来的分，不是出事的概率；我们拿书上 251 个真人、304 个出过事的年份考过它，命中率跟随便猜差不多。所以请当传统文化来看：高分的年份是提醒你系好安全带，不是说会出事；低分的年份也不等于保险。身体、官司、钱的大事，请找医生、律师和专业的人。','A year starts at Start of Spring, around February 4. The rating adds up traditional rules; it is not a probability. We tested it on 251 published cases with 304 known bad years, and it did about as well as guessing. Read it as tradition: a high number means “buckle up”, not “this will happen”, and a low number is no guarantee. For health, legal or money matters, see a professional.')+'</p>';
+    host.innerHTML=h; }
+  function mount(){
+    try{ var bp=document.getElementById('bpOverview'); if(!bp||typeof chart==='undefined'||!chart||!chart.meta) return; var card=bp.closest('.card'); if(!card) return;
+      var host=document.getElementById('mx267');
+      if(!host){ host=document.createElement('div'); host.id='mx267'; host.className='card'; host.setAttribute('data-keepcjk','1'); host.setAttribute('data-mx203','chart'); host.setAttribute('data-mx203ok','1');
+        host.addEventListener('click',function(e){ var t=e.target.closest('button'); if(!t) return; var d=t.dataset,k=null;
+          if(d.g7pay){ window.__mx257open(); return; }
+          if(d.g7d){ var a=+d.g7d; open.d=open.d===a?-1:a; if(open.d===a){ var y0=+chart.meta.y+a; if(!(open.y>=y0&&open.y<y0+10)) open.y=0; } k='[data-g7d="'+a+'"]'; }
+          else if(d.g7y){ open.y=open.y===+d.g7y?0:+d.g7y; k='[data-g7y="'+d.g7y+'"]'; }
+          else if(d.g7j){ var y=+d.g7j,l=luckOf(base(),y); open.d=l?l.age:open.d; open.y=y; k='[data-g7y="'+y+'"]'; }
+          else return;
+          var was=t.getBoundingClientRect().top; render(); var n=host.querySelector(k); if(n){ if(d.g7j) n.scrollIntoView({block:'start'}); else window.scrollBy(0,n.getBoundingClientRect().top-was); n.focus({preventScroll:true}); } }); 
+        card.parentNode.insertBefore(host,card); }
+      var st=window.__mx213||{},k=[JSON.stringify(chart.P),chart.male,chart.meta.y,lang,!!st.gated,!!st.owned].join();
+      if(k!==key||!host.firstChild){ if(k.split(',en,')[0]!==key.split(',en,')[0]&&JSON.stringify(chart.P)!==host.dataset.p){ open={d:null,y:null}; host.dataset.p=JSON.stringify(chart.P); } key=k; render(); }
+    }catch(e){ if(window.console) console.warn('mx267',e); } }
+  /* 两个写错名字的折叠按钮 */
+  function names(){ try{ document.querySelectorAll('.mx203fold').forEach(function(w){ var id=w.getAttribute('data-fid'),l=w.querySelector('.mx203btn .l'),n=0; if(!l) return;
+      if(id==='mpZhiduan') n=L('盲派直断 · 命里带的断语','Old-master sayings in your chart'); if(id==='bpArc') n=L('大运走势图和总览','Decade curve and overview'); if(n&&l.textContent!==n) l.textContent=n; }); }catch(e){} }
+  function boot(){ var s=document.createElement('style'); s.id='mx267css'; s.textContent=CSS; document.head.appendChild(s); mount(); names(); setInterval(function(){ mount(); names(); },700); }
+  window.__mx267api={seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
