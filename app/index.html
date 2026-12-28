@@ -37896,6 +37896,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 document.addEventListener('click',function(e){try{var t=e.target&&e.target.closest?e.target.closest('[id^="mx203t_"]'):null;if(t)window.__mx264prof=false;var r=e.target&&e.target.closest?e.target.closest('#mx203rProf'):null;if(r){[450,1100].forEach(function(ms){setTimeout(function(){try{var p=document.getElementById('mx198');if(p&&window.__mx264prof){p.style.display='';p.scrollIntoView({block:'start'});}}catch(_){}} ,ms);});}}catch(_){}} ,true);})();</script>
 <script>/* === MX267 (2026-12-28 网页版)：大运逐年展开 + 灾祸 1–10 评级 + 胎元/命宫/身宫 ===
    只加不改：不碰喜忌、排盘、原断语引擎；流年应期直接调用 MangpaiZhiduan。评级是规则累加分，不是概率。 */
+/* === MX268 (2026-12-28)：大运以地支为重（运支克冲穿体、喜神在运干被运支克都不算顺风）；每步大运加批注；大运放到卡片最前，命盘页、今天页各加入口；访客未满 18 岁时不出现婚恋字样；
+   加「用风水来调」卡片（八宅命卦、吉凶方位、Qi Compass 按钮）；Qi Map 的说明改正；去掉不分男女的「男命…」一句。 === */
 (function(){
   if(window.__mx267) return; window.__mx267=1;
   var S='甲乙丙丁戊己庚辛壬癸',B='子丑寅卯辰巳午未申酉戌亥';
@@ -37945,7 +37947,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
    ['敢冲敢抢，有胆量拿下别人不敢碰的事','劫财当头，合伙散、钱被分走，感情也容易被插足','Nerve pays; you take what others won’t touch','Money gets split, partnerships break, and someone may step into your relationship'],
    ['吃得香睡得好，手艺和作品能换钱，也利添丁','想得美做得少，懒散，容易在吃喝玩乐上花掉','You eat and sleep well, craft turns into income, good for children too','More dreaming than doing; comfort eats the budget'],
    ['才华冒头，说话有人听，敢突破就能出名','嘴快惹事，跟上司和规矩对着干，官非口舌都从嘴里来','Talent shows and people listen; breaking a rule can make your name','A fast mouth makes trouble with bosses and rules; quarrels start with words'],
-   ['外快和机会多，人缘旺，适合做买卖','钱来得快去得更快，贪一口就亏，男命还要防烂桃花','Side income, openings and charm; a year to trade','Fast money leaves faster; greed costs, and flings cost more'],
+   ['外快和机会多，人缘旺，适合做买卖','钱来得快去得更快，贪一口就亏','Side income, openings and charm; a year to trade','Fast money leaves faster; greed costs'],
    ['正路来钱，工资、房子、婚事都往实处走','为钱奔波，钱压着人，跟长辈也容易因为钱不痛快','Honest money: pay, a home, a wedding become real','Running after money; it weighs on you and strains things with elders'],
    ['压力变权力，敢扛硬仗就能上位','压力扑身，小人、病痛、意外都挑这一年来','Pressure turns into power; take the hard job and move up','Pressure lands on you: enemies, illness and accidents favor a year like this'],
    ['升职、考证、有名分，做事有贵人撑腰','规矩压人，上面盯得紧，文件和官面上的事要小心','Promotion, exams, a title; someone upstairs backs you','Rules press and you’re being watched; careful with paperwork and officials'],
@@ -38037,6 +38039,24 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     return {s:s,w:w,bad:s<=-2,br:br.map(function(i){return b.br[i];})}; }
   /* 大运是月令的延伸：流年先跟大运作用，再进命局。
      flow：大运支生干、干生命里天干上生体的那个字，一路顺生到体；bury：体是金水木火之一而生它的五行已经过多，大运再添，反埋 */
+  /* MX268：大运喜忌以地支为重。运支克、冲、穿「体」（同字、同局、六合护体的不算）按忌；喜神在运干被运支克（截脚）不算喜。返回 -2…2 */
+  function dfav(b,D){
+    if(!D) return 0; var a=SE[D[0]],c=SE[BMAIN[D[1]]],vs=v7(a),vb=v7(c),o=ty(b).bo;
+    if(o){ var gd=D[1]===o.v||grp3(D[1])===grp3(o.v)||he(D[1],o.v);
+      if(!gd&&((c+2)%5===o.e||ch(D[1],o.v)||chuan(D[1],o.v))) vb=vb>0?0:-1;
+      if((a+2)%5===o.e) vs=Math.min(vs,0); }
+    if(vs>0&&(c+2)%5===a) vs=0;
+    var v=.5*vs+1.5*vb; return v>2?2:v<-2?-2:v;
+  }
+  /* MX268：看盘的人现在未满 18 岁：整张卡片不出现婚恋、怀孕字样（不只是 18 岁以前的那些年份） */
+  function dlab(b,D){ var v=dfav(b,D); return v>=1.5?1:v<=-1.5?-1:0; }
+  function kidNow(b){ return (new Date()).getFullYear()-b.by<18; }
+  var KIDRE=/婚|恋|桃花|配偶|伴侣|夫妻|另一半|怀孕|添丁|异性|marri|romanc|partner|pregnan|flirt|lover|husband|wife|couple|attraction|a third person|spouse/i;
+  function kidScrub(h){ [['传统说女命有好伴侣；',''],['跟朋友伴侣感情长久','跟朋友感情长久'],['感情容易有波折；',''],['不宜早婚，',''],['防桃花口舌','防口舌'],['利远行添丁','利远行'],['走运上禄堂，夫妻各自忙','走运上禄堂，自己太强要收着点'],['另一半受累','身边人受累'],['love has turns; ',''],['marry later, ',''],['mind gossip and flirtation','mind gossip'],['your partner pays for it','people close to you pay for it'],['，也利添丁',''],['工资、房子、婚事都往实处走','工资、房子都往实处走']].forEach(function(p){ h=h.split(p[0]).join(p[1]); }); return h; }
+  function kidF(b,arr){ return kidNow(b)?arr.filter(function(x){return !KIDRE.test(x);}):arr; }
+  function kidDom(b,html){ if(!kidNow(b)||!html) return html; try{ var w=document.createElement('div'); w.innerHTML=html; var again=true,n=0;
+      while(again&&n++<60){ again=false; var els=w.querySelectorAll('*'); for(var i=els.length-1;i>=0;i--){ var e=els[i]; if(KIDRE.test(e.textContent)&&!e.querySelector('li,p,tr,dd,dt,div,section,details,ul,ol,table,h3,h4,h5,h6')){ e.remove(); again=true; } } }
+      return KIDRE.test(w.textContent)?'':w.innerHTML; }catch(e){ return ''; } }
   function yun(b,D){
     if(!D) return {}; var o=ty(b).bo,a=SE[D[0]],c=SE[BMAIN[D[1]]],mo=(o.e+4)%5,W=b.x.W||[0,0,0,0,0],top=[0,1,3].some(function(i){return SE[b.P[i][0]]===mo;});
     var flow=top&&((c+1)%5===a||c===a)&&(a+1)%5===mo&&W[mo]>0,bury=W[mo]>=3&&o.w<=2&&(a===mo||c===mo);
@@ -38048,7 +38068,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     var ln=ysb(y),ls=ln[0],lb=ln[1],lk=luckOf(b,y),D=lk?[S.indexOf(lk.gz[0]),B.indexOf(lk.gz[1])]:null,age=y-b.by;
     var P=b.P,ds=b.ds,db=P[2][1],raw={},R=[],G=[]; ORDER.forEach(function(k){raw[k]=0;});
     var GZ=S[ls]+B[lb],DZ=lk?lk.gz:'';
-    var fy=v7(SE[ls])+v7(SE[BMAIN[lb]]),fd=D?v7(SE[D[0]])+v7(SE[BMAIN[D[1]]]):0,Yn=yun(b,D); if(Yn.flow) fd=Math.max(fd,1);
+    var fy=v7(SE[ls])+v7(SE[BMAIN[lb]]),fd=D?dfav(b,D):0,Yn=yun(b,D); if(Yn.flow) fd=Math.max(fd,1);
     var g=godIdx(ds,ls),gz=godIdx(ds,BMAIN[lb]),weak=!b.x.strong;
     function has(k){ return b.all.indexOf(k)>=0; }
     function hit(pts,q,qe,w,we){ for(var k in pts) raw[k]+=pts[k]; R.push({q:q,qe:qe,w:w,we:we,p:Object.keys(pts).reduce(function(s,k){return s+pts[k];},0),c:Object.keys(pts),pt:pts}); }
@@ -38082,7 +38102,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     /* 9 官杀混杂 */
     if((arrive(6)&&has(7)||arrive(7)&&has(6))&&weak) hit(b.male?{people:2,law:1}:{love:2,people:1},'官杀混杂，是非多',b.male?'Officer and Pressure mixed: mixed messages from above':'Officer and Pressure mixed: more than one man in the picture, or one who can’t decide','命里和流年一正官一七杀，搅在一起','the two authority stars get tangled');
     /* 10 枭神夺食 */
-    if(arrive(8)&&has(2)) hit({ill:3,job:1,people:1},'枭神夺食，胃口和财路都被掐','The Owl steals the Artist’s bowl: appetite, mood and income all shrink'+(b.male||age<20||age>48?'':'; if pregnant, keep every check-up'),'命里有食神，流年来偏印'+(b.male||age<20||age>48?'':'；怀孕的话，产检一次都别落'),'you carry the Artist and the year brings the Owl');
+    if(arrive(8)&&has(2)) hit({ill:3,job:1,people:1},'枭神夺食，胃口和财路都被掐','The Owl steals the Artist’s bowl: appetite, mood and income all shrink'+(b.male||age<20||age>48||kidNow(b)?'':'; if pregnant, keep every check-up'),'命里有食神，流年来偏印'+(b.male||age<20||age>48||kidNow(b)?'':'；怀孕的话，产检一次都别落'),'you carry the Artist and the year brings the Owl');
     /* 11 群比争财 */
     if((arrive(0)||arrive(1))&&(has(4)||has(5))&&v7(SE[ds])<=0) hit(b.male?{money:4,love:2,people:1}:{money:4,people:2},'群比争财，钱被人分走','Rivals fight over your money'+(b.male?', and over your partner':''),'命里有财，流年又来比劫','you hold wealth and the year brings rivals');
     /* 12 财多身弱 / 财坏印 */
@@ -38190,8 +38210,9 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     if(he(lb,P[1][1])) good(1,'岁合月令，工作里有人帮','The year joins the month branch: help at work','流年'+B[lb]+'合月支'+B[P[1][1]],B[lb]+' joins your month branch');
 
     /* 年龄 */
-    if(age<18){ R=R.filter(function(r){return !(r.c.length===1&&r.c[0]==='love');}); G=G.filter(function(r){return !/婚|夫妻|日主/.test(r.q);}); R.forEach(function(r){ r.c=r.c.filter(function(c){return c!=='love';}); if(/夫妻宫|枕边人/.test(r.q)){ r.q=/天克/.test(r.q)?'天克地冲日柱，自己要动一动':'岁动日支，心情和家里起变化'; r.qe=/Heaven/.test(r.qe)?'Heaven and earth both strike your day pillar: you go through a shift':'The year stirs your day branch: moods and home change'; } }); }
-    if(age<18){ raw.law*=.2; raw.money*=.3; raw.job*=.6; } if(age<18) raw.love=0; if(age<6) raw.job=0; if(age>=75) raw.job=0;
+    if(age<18||kidNow(b)){ R=R.filter(function(r){return !(r.c.length===1&&r.c[0]==='love');}); G=G.filter(function(r){return !/婚|夫妻|日主/.test(r.q);}); R.forEach(function(r){ r.c=r.c.filter(function(c){return c!=='love';}); if(/夫妻宫|枕边人/.test(r.q)){ r.q=/天克/.test(r.q)?'天克地冲日柱，自己要动一动':'岁动日支，心情和家里起变化'; r.qe=/Heaven/.test(r.qe)?'Heaven and earth both strike your day pillar: you go through a shift':'The year stirs your day branch: moods and home change'; } }); }
+    if(age<18||kidNow(b)){ R=R.filter(function(r){return !KIDRE.test(r.q+r.w+r.qe+r.we);}); G=G.filter(function(r){return !KIDRE.test(r.q+r.w+r.qe+r.we);}); }
+    if(age<18){ raw.law*=.2; raw.money*=.3; raw.job*=.6; } if(age<18||kidNow(b)) raw.love=0; if(age<6) raw.job=0; if(age>=75) raw.job=0;
     var f=1-.12*fy-.14*fd,lv={}; ORDER.forEach(function(k){ lv[k]=lev(raw[k]*(k==='ill'?.75*Math.max(1,f):f)); });
     var v=ORDER.map(function(k){return raw[k]*(k==='ill'?Math.max(1,f):f);}).sort(function(p,q){return q-p;}),tot=v[0]+.45*v[1]+.25*v[2]+.12*(v[3]+v[4]);
     var gp=G.reduce(function(s,k){return s+k.p;},0);
@@ -38250,7 +38271,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     if(clash.length){ var h1=[0,1,2,3,4,5,6,7,8,9,10,11].filter(function(v){return he(v,d.lb);})[0]; li.push('<b>'+L('化冲','Easing the clash')+'</b>'+L('：这一年冲，老办法是“以合解冲”，带一个'+SX[h1]+'的小挂件，或把它放在床头。',': the old way is to answer a clash with a match: carry a small '+SXE[h1]+' charm, or keep one by the bed.')); }
     li.push('<b>'+L('家里今年别动土的方位','Leave these sides of the house alone this year')+'</b>'+L('：'+wu[0]+'（五黄，最凶）、'+sui[0]+'（太岁）、'+no[0]+'（三煞）。不装修、不钻墙、不大搬家具。病符在'+bi[0]+'，睡在那边的人要多注意身体，放一件铜器或金属的东西压一压。出远门、搬家也少往'+sui[0]+'和'+po[0]+'这两头走。',': '+wu[1]+' (Five Yellow, the worst), '+sui[1]+' (the Year Lord) and '+no[1]+' (Three Killings). No renovation, drilling or moving heavy furniture. The Illness star sits in the '+bi[1]+': whoever sleeps there should mind their health; a brass or metal object is the usual remedy. For long trips and moves, avoid '+sui[1]+' and '+po[1]+' too.'));
     li.push('<b>'+L('今年的喜位','This year’s bright spot')+'</b>'+L('在'+good[0]+'：放一盏灯或一盆红花，常去坐坐。',' is the '+good[1]+': put a lamp or a red plant there and use it often.'));
-    return '<h5>'+L('化解和风水提示','Remedies and feng shui')+'</h5><ul class="g7ul">'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><p>'+L('不知道家里哪边是哪边？打开 ','Not sure which side is which? Open ')+'<a href="https://qicompass.app/" target="_blank" rel="noopener">Qi Compass</a>'+L('，手机平放就能量出方位；想看房子周围的山水，用 ',' and lay your phone flat; to see the land around a house, use ')+'<a href="https://qimap.app/" target="_blank" rel="noopener">Qi Map</a>'+L('。','.')+'</p><p class="g7note">'+L('颜色、方位是老祖宗的办法，图个安心。真正管用的是上面“怎么防”那几条，先做那个。','Colors and directions are tradition, for peace of mind. The practical steps above come first.')+'</p>'; }
+    return '<h5>'+L('化解和风水提示','Remedies and feng shui')+'</h5><ul class="g7ul">'+li.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><p>'+L('不知道家里哪边是哪边？打开 ','Not sure which side is which? Open ')+'<a href="https://qicompass.app/" target="_blank" rel="noopener">Qi Compass</a>'+L('，手机平放就能量出方位，也能看房子周围的山水。身体想按中医的办法调养，可以用 ',' and lay your phone flat; it also reads the land around a house. For TCM-style self-care, see ')+'<a href="https://qimap.app/" target="_blank" rel="noopener">Qi Map</a>'+L('。','.')+'</p><p class="g7note">'+L('颜色、方位是老祖宗的办法，图个安心。真正管用的是上面“怎么防”那几条，先做那个。','Colors and directions are tradition, for peace of mind. The practical steps above come first.')+'</p>'; }
   function line(d){ var t=top(d).slice(0,2).map(function(k){return cat(k,d)[zh()?'z':'e'];}); var a=t.length&&d.risk>=4?L('防：','Watch: ')+t.join(L('、',', ')):'';
     var g=d.G[0]&&d.luck>=5?L('利：','Good: ')+(zh()?d.G[0].q:d.G[0].qe).replace(/^(命宫流年见|Life Palace year star, )/,'').split(/[，,:：]/)[0]:''; return [a,g].filter(Boolean).join(L('；','; '))||L('平稳的一年','A quiet year'); }
   function yearHTML(b,d){
@@ -38264,7 +38285,7 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     var n9=nine(d.age,b.male); h+='<p class="g7f">'+L('九星照命：虚岁 '+(d.age+1)+'，'+n9[0]+'值年，'+n9[3]+'。','Nine Stars: '+n9[1]+' watches over this age. '+n9[4][0].toUpperCase()+n9[4].slice(1)+'.')+'</p>';
     h+=fixHTML(b,d);
     if(d.G.length) h+='<h5>'+L('这一年的好处','What helps')+'</h5>'+d.G.map(function(r){ return '<div class="g7r good"><b>'+(z?r.q:r.qe)+'</b><p>'+(z?r.w:up1(r.we))+L('。','.')+'</p></div>'; }).join('');
-    var ex=diff(mp(d.lk,d.gz),mp(d.lk,null),d.age); if(ex.length) h+='<h5>'+L('盲派应期','Old-master timing notes')+'</h5>'+ex.map(hitHTML).join('');
+    var ex=kidF(b,diff(mp(d.lk,d.gz),mp(d.lk,null),d.age).map(hitHTML)); if(ex.length) h+='<h5>'+L('盲派应期','Old-master timing notes')+'</h5>'+ex.join('');
     return h; }
   /* 精确交运：三天一岁，顺数到下一个节、逆数到上一个节 */
   function jiao(li){ try{ var m=chart.meta,Y=+m.y,M=+m.m,D=+m.d,H=(+m.h||0)+(+m.min||+m.mi||0)/60,f=(chart.P[0][1]%2===0)===!!chart.male,T=function(y,mo){return Date.UTC(y,mo-1,window.termDay(y,mo),window.termHour(y,mo));},b0=Date.UTC(Y,M-1,D,H),t=T(Y,M),k;
@@ -38368,6 +38389,74 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
   var open={d:null,y:null},key='';
   function gated(){ var st=window.__mx213; return !!(st&&st.gated&&!st.owned&&window.__mx257open); }
   function decadeText(lk){ try{ var w=document.createElement('div'); w.innerHTML=window.__daYunDeepBlock(lk,zh()); var s=w.querySelector('summary'); if(s) s.remove(); var dt=w.querySelector('details'); return dt?dt.innerHTML:''; }catch(e){ return ''; } }
+  /* MX268：「用风水来调」卡片。八宅命卦：年紫白 2024=三碧，男用年星（五黄寄坤），女用 15−年星（五黄寄艮）；出生年按八字年柱（立春前算上一年）。 */
+  var FS_G={1:['坎','Kan'],2:['坤','Kun'],3:['震','Zhen'],4:['巽','Xun'],6:['乾','Qian'],7:['兑','Dui'],8:['艮','Gen'],9:['离','Li']};
+  var FS_D=['北','东北','东','东南','南','西南','西','西北'],FS_DE=['north','northeast','east','southeast','south','southwest','west','northwest'];
+  var FS_N=[['生气','Sheng Qi'],['延年','Yan Nian'],['天医','Tian Yi'],['伏位','Fu Wei'],['祸害','Huo Hai'],['六煞','Liu Sha'],['五鬼','Wu Gui'],['绝命','Jue Ming']];
+  var FS_T={1:[3,4,2,0,6,7,1,5],2:[1,7,6,5,2,4,3,0],3:[4,3,0,2,5,1,7,6],4:[0,2,4,3,7,6,5,1],6:[6,5,1,7,3,0,2,4],7:[7,1,5,6,0,3,4,2],8:[5,6,7,1,4,2,0,3],9:[2,0,3,4,1,5,6,7]};
+  var FS_E=[[2,3],[4],[5,1],[6,7],[0]];   /* 木 火 土 金 水 各管哪几个方位 */
+  function fsGua(b){ var y=b.by; if(ysb(y)[1]!==b.P[0][1]) y-=1; var st=((3-(y-2024))%9+9)%9||9,g; if(b.male){ g=st===5?2:st; } else { g=15-st; if(g>9) g-=9; if(g===5) g=8; } return g; }
+  function fsHTML(b){
+    try{ var g=fsGua(b),t=FS_T[g]; if(!t) return ''; var z=zh(),dn=function(i){return z?FS_D[i]:FS_DE[i];},west=(g===2||g===6||g===7||g===8);
+      var row=function(a){ return a.map(function(k){ return (z?FS_N[k][0]:FS_N[k][1])+' '+dn(t[k]); }).join(' · '); };
+      var best=-9,el=[]; [0,1,2,3,4].forEach(function(e){ var v=v7(e); if(v>best){ best=v; el=[e]; } else if(v===best) el.push(e); });
+      var hit=[],he2=[]; if(best>0&&el.length<=2) el.forEach(function(e){ FS_E[e].forEach(function(d){ if(t.slice(0,4).indexOf(d)>=0&&hit.indexOf(d)<0){ hit.push(d); if(he2.indexOf(e)<0) he2.push(e); } }); }); el=he2;
+      var EN=['Wood','Fire','Earth','Metal','Water'],ZN='木火土金水';
+      var h='<h2 style="margin-top:26px">'+L('用风水来调','Adjusting with feng shui')+'</h2><p>'+L('八宅法按出生年和性别定出命卦，再把八个方位分成四个可以多用的、四个要避开的。','The Eight Mansions method takes your birth year and sex, gives a life trigram, and sorts the eight directions into four to use and four to avoid.')+'</p>'
+       +'<div class="g7p"><p><b>'+L('命卦','Life trigram')+'</b>　'+(z?FS_G[g][0]+'（'+(west?'西四命':'东四命')+'）':FS_G[g][1]+' ('+(west?'West':'East')+' group)')+'</p>'
+       +'<p><b>'+L('多用','Use')+'</b>　'+row([0,1,2,3])+'</p><p><b>'+L('避开','Avoid')+'</b>　'+row([4,5,6,7])+'</p></div>'
+       +'<ul class="g7ul"><li>'+L('卧室和床头：先选天医方（'+dn(t[2])+'），顾身体；其次是生气方（'+dn(t[0])+'）。','Bedroom and bed head: Tian Yi ('+dn(t[2])+') first, for health; then Sheng Qi ('+dn(t[0])+').')+'</li>'
+       +'<li>'+L('大门：开在可以多用的四个方位里，生气方（'+dn(t[0])+'）最好。','Front door: in one of the four directions to use; Sheng Qi ('+dn(t[0])+') is best.')+'</li>'
+       +'<li>'+L('厨房、卫生间：放在要避开的四个方位。','Kitchen and bathroom: place them in the four directions to avoid.')+'</li>'
+       +'<li>'+L('书桌、工位：坐在伏位（'+dn(t[3])+'）或生气方（'+dn(t[0])+'）。','Desk: sit in Fu Wei ('+dn(t[3])+') or Sheng Qi ('+dn(t[0])+').')+'</li>'
+       +(hit.length?'<li>'+L('其中'+hit.map(dn).join('、')+'又是你八字里最喜的「'+el.map(function(e){return ZN[e];}).join('、')+'」的方位，优先用。','Of these, '+hit.map(dn).join(' and ')+' also match'+(hit.length>1?'':'es')+' the element your chart favors most ('+el.map(function(e){return EN[e];}).join(', ')+'): use '+(hit.length>1?'them':'it')+' first.')+'</li>':'')+'</ul>'
+       +'<a href="https://qicompass.app/" target="_blank" rel="noopener" style="display:block;text-align:center;margin:14px 0 6px;padding:13px 14px;border-radius:12px;background:#2f7d49;color:#fff;font-weight:700;text-decoration:none">'+L('用 Qi Compass 量一量我家','Measure my home with Qi Compass')+'</a>'
+       +'<p class="g7note">'+L('方位以你家的中心为准。风水属于传统文化内容，仅供参考，不保证任何结果。','Directions are taken from the centre of your home. Feng shui is traditional cultural content, for reference only; no result is promised.')+'</p>';
+      return h; }catch(e){ return ''; }
+  }
+  /* MX268：这步大运的批注——总评、最要当心的年、比较顺的年、多半应在哪、身体看哪里、怎么防 */
+  function decSum(b,l,ys,lock){
+    try{ var z=zh(),gs=S.indexOf(l.gz[0]),gb=B.indexOf(l.gz[1]),a=SE[gs],c=SE[BMAIN[gb]],vs=v7(a),vb=v7(c),o=ty(b).bo,lab=dlab(b,[gs,gb]);
+      var W=function(v){return v>0?L('喜','favorable'):v<0?L('忌','unfavorable'):L('平','neutral');};
+      var gd=!!o&&(gb===o.v||grp3(gb)===grp3(o.v)||he(gb,o.v)),hC=!!o&&!gd&&ch(gb,o.v),hX=!!o&&!gd&&chuan(gb,o.v),hK=!!o&&!gd&&(c+2)%5===o.e,jj=vs>0&&(c+2)%5===a;
+      var p='<p>'+L('运干'+S[gs]+'（'+SS[godIdx(b.ds,gs)]+'）是'+W(vs)+'，运支'+B[gb]+'（'+SS[godIdx(b.ds,BMAIN[gb])]+'）是'+W(vb)+'。大运以地支为重。','Stem '+S[gs]+' ('+SSE[godIdx(b.ds,gs)]+') is '+W(vs)+'; branch '+B[gb]+' ('+SSE[godIdx(b.ds,BMAIN[gb])]+') is '+W(vb)+'. The branch counts for more.');
+      if(hC||hX||hK) p+=L('运支'+B[gb]+(hC?'冲':hX?'穿':'克')+'你的体（'+B[o.v]+'），这十年身体是头一件事。',' The branch '+(hC?'clashes with':hX?'harms':'controls')+' your body word '+B[o.v]+': health comes first this decade.');
+      else if(gd&&gb!==o.v) p+=L('运支'+B[gb]+'和你的体（'+B[o.v]+'）同局相合，护着它。',' The branch sides with your body word '+B[o.v]+' and shields it.');
+      if(jj) p+=L('运干的'+S[gs]+'被脚下的'+B[gb]+'克住（截脚），看得见的好处要打折。',' The stem is undercut by its own branch, so the visible gains are discounted.');
+      p+=L('合起来看：',' Taken together: ')+'<b>'+(lab>0?L('顺风','tailwind'):lab<0?L('逆风','headwind'):L('有得有失','mixed'))+'</b>'+L('。','.')+'</p>';
+      var bad=ys.filter(function(d){return d.risk>=6;}).sort(function(p1,q1){return q1.tot-p1.tot;}).slice(0,4).sort(function(p1,q1){return p1.y-q1.y;});
+      var good=ys.filter(function(d){return d.luck>=7&&d.risk<=5;}).sort(function(p1,q1){return q1.gp-p1.gp;}).slice(0,3).sort(function(p1,q1){return p1.y-q1.y;});
+      var h='<h5>'+L('这步运的批注','Notes on this decade')+'</h5>'+p;
+      if(bad.length) h+='<p><b>'+L('最要当心的年份','Years needing the most care')+'</b></p><ul class="g7ul">'+bad.map(function(d){ var t=top(d)[0],r=d.R[0]; return '<li><b>'+d.y+' '+d.gz+L('（',' (')+d.age+L('岁）',' yrs) ')+L('险 ','risk ')+d.risk+'</b>'+(t?L('：',': ')+cat(t,d)[z?'z':'e']:'')+(!lock&&r?L('。','. ')+(z?r.q+'（'+r.w+'）':r.qe+' ('+r.we+')'):'')+'</li>'; }).join('')+'</ul>';
+      else h+='<p>'+L('这十年没有特别重的年份。','No year in this decade stands out as heavy.')+'</p>';
+      if(good.length) h+='<p><b>'+L('比较顺的年份','Easier years')+'</b>'+L('：',': ')+good.map(function(d){return d.y+' '+d.gz;}).join(L('、',', '))+L('。','.')+'</p>';
+      var sum={}; ys.forEach(function(d){ ORDER.forEach(function(k){ if(d.lv[k]>=5) sum[k]=(sum[k]||0)+d.lv[k]; }); });
+      var ks=Object.keys(sum).sort(function(p1,q1){return sum[q1]-sum[p1];}).slice(0,3),mid=ys[Math.min(5,ys.length-1)];
+      if(ks.length) h+='<p><b>'+L('多半应在','Most likely areas')+'</b>'+L('：',': ')+ks.map(function(k){return cat(k,mid)[z?'z':'e'];}).join(L('、',', '))+L('。','.')+'</p>';
+      if(lock) return h+'<div style="padding:12px;border-radius:12px;background:rgba(192,112,74,.1);text-align:center"><p>'+L('这步运的细批（原因、身体看哪里、怎么防）是会员内容。','The full notes for this decade (reasons, body, what helps) are in Plus.')+'</p><button data-g7pay="1" style="border:0;border-radius:13px;padding:11px 18px;font-weight:700;font-size:15px;color:#fff;background:#b0603b;margin-top:6px">'+L('免费试用 3 天','Try 3 days free')+'</button></div>';
+      if(o) h+='<p><b>'+L('身体留意','Body')+'</b>'+L('：',': ')+ORGAN[o.e][z?0:1]+((hC||hX||hK)?L('。这步运里这几处最要紧，定期检查。','. These matter most in this decade: check them regularly.'):L('。','.'))+'</p>';
+      var w=ys.slice().sort(function(p1,q1){return q1.tot-p1.tot;})[0],e=useEl(b,w),f=FIX[e],EN=[['木','Wood'],['火','Fire'],['土','Earth'],['金','Metal'],['水','Water']];
+      h+='<p><b>'+L('怎么防','What helps')+'</b>'+L('：这十年用“'+EN[e][0]+'”来帮你。穿戴多用'+f.c[0]+'；身边放'+f.o[0]+'；方位上多往'+f.d[0]+'；平时多'+f.do_[0]+'。重的那几年年初先做体检，大的决定避开那几年。',': lean on '+EN[e][1]+' this decade. Wear '+f.c[1]+'; keep '+f.o[1]+' around you; favor the '+f.d[1]+'; do more of: '+f.do_[1]+'. In the heavy years get a check-up early, and keep big decisions out of them.')+'</p>';
+      return h; }catch(e){ return ''; } }
+  /* MX268：两个入口。命盘页最上面一个，今天页最上面一个，点了跳到大运流年。 */
+  function jump(){ var host=document.getElementById('mx267'); if(!host) return; var hid=host.getBoundingClientRect().height===0,bar=document.getElementById('mx203bar'); if(hid&&bar&&bar.children[2]){ var k=bar.children[2]; (k.querySelector('button')||k).click(); } setTimeout(function(){ try{ host.scrollIntoView({block:'start'}); }catch(e){} },hid?400:0); }
+  function navs(){ try{ var host=document.getElementById('mx267'); if(!host||!host.parentNode) return; var par=host.parentNode,b=base(),now=new Date(),cy=now.getFullYear()-(now.getMonth()<1||(now.getMonth()===1&&now.getDate()<4)?1:0),d=yearCalc(b,cy),t=top(d)[0];
+      var mk=function(id,tab,html){ var e=document.getElementById(id); if(!e){ e=document.createElement('div'); e.id=id; e.className='card'; e.setAttribute('data-keepcjk','1'); e.setAttribute('data-mx203',tab); e.setAttribute('data-mx203ok','1'); e.style.padding='0'; e.style.overflow='hidden'; e.addEventListener('click',jump); var first=null,ch0=par.children; for(var i=0;i<ch0.length;i++){ if(ch0[i].getAttribute('data-mx203')===tab){ first=ch0[i]; break; } } par.insertBefore(e,first||host); } if(e.getAttribute('data-h')!==html){ e.setAttribute('data-h',html); e.innerHTML=html; } };
+      var btn=function(t1,t2){ return '<button type="button" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:14px 16px;font:inherit;color:inherit;text-align:left;cursor:pointer"><span><b>'+t1+'</b><br><small style="opacity:.78">'+t2+'</small></span><span style="font-size:22px;line-height:1">›</span></button>'; };
+      var s2=cy+' '+d.gz+L(' · 险 ',' · risk ')+d.risk+'/10'+(t&&d.risk>=4?L(' · 防：',' · watch: ')+cat(t,d)[zh()?'z':'e']:'');
+      mk('mx268c','chart',btn(L('大运流年：逐年风险、灾祸和预防','Decades and years: risks and what to do'),L('今年 ','This year: ')+s2+L(' · 点这里直接看',' · tap to open')));
+      mk('mx268t','today',btn(L('今年的风险和预防','This year’s risks and what to do'),s2+L(' · 点开看大运流年',' · open decades and years')));
+    }catch(e){} }
+  var navK='';
+  /* MX268：看的是未成年人的盘时，把旧模块里专讲感情婚姻的几块收起来（命盘页的感情卡、姻缘页、今天页的「婚姻」按钮）。换成成年人的盘就恢复。 */
+  function kidHide(){ try{ var kid=false; try{ kid=kidNow(base()); }catch(e){} var s3=document.getElementById('step3'); if(!s3) return;
+      if(!document.getElementById('mx268kcss')){ var st=document.createElement('style'); st.id='mx268kcss'; st.textContent='.mx268hide{display:none!important}'; document.head.appendChild(st); }
+      var want=[]; if(kid){ var ch0=s3.children,i; for(i=0;i<ch0.length;i++){ var c=ch0[i],tab=c.getAttribute('data-mx203'); if(tab==='love') want.push(c); else if(tab==='chart'&&c.id!=='mx267'&&/^\s*(感情|Love)/.test(c.textContent||'')) want.push(c); }
+        var bar=document.getElementById('mx203bar'); if(bar&&bar.children[3]) want.push(bar.children[3]);
+        var tb=document.getElementById('__mx179bar'); if(tb){ var bs=tb.querySelectorAll('button,a,[role=button]'); for(i=0;i<bs.length;i++){ if(/^\s*(婚姻|Marriage|Love)\s*$/.test(bs[i].textContent||'')) want.push(bs[i]); } } }
+      var had=document.querySelectorAll('.mx268hide'),j; for(j=0;j<had.length;j++){ if(want.indexOf(had[j])<0) had[j].classList.remove('mx268hide'); }
+      for(j=0;j<want.length;j++){ if(!want[j].classList.contains('mx268hide')) want[j].classList.add('mx268hide'); }
+    }catch(e){} }
   function render(){
     var host=document.getElementById('mx267'); if(!host||typeof chart==='undefined'||!chart||!chart.meta) return;
     var b=base(),now=new Date(),cy=now.getFullYear()-(now.getMonth()<1||(now.getMonth()===1&&now.getDate()<4)?1:0),z=zh(),lock=gated();
@@ -38375,26 +38464,28 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
     var all=[]; chart.luck.forEach(function(l){ for(var i=0;i<10;i++) all.push(yearCalc(b,b.by+l.age+i)); });
     var fut=all.filter(function(d){return d.y>=cy&&d.age<=85;}),hot=fut.slice().sort(function(p,q){return q.tot-p.tot;}).slice(0,6).filter(function(d){return d.risk>=7;}).sort(function(p,q){return p.y-q.y;});
     var hap=fut.slice().sort(function(p,q){return q.gp-p.gp||p.tot-q.tot;}).slice(0,5).sort(function(p,q){return p.y-q.y;});
-    var h='<h2>'+L('胎元、命宫、身宫','Conception, Life and Body palaces')+'</h2>'+sanHTML(b)
-     +'<h2 style="margin-top:26px">'+L('喜忌和体用','Favorable elements, Body and Use')+'</h2>'+tyHTML(b)
-     +'<h2 style="margin-top:26px">'+L('大运，一年一年看','Your decades, year by year')+'</h2><p>'+L('险：1 最平安，10 最要当心。喜：数字越大机会越多。点开大运看十年，再点哪一年看细节。','Risk: 1 is calm, 10 needs the most care. Luck: higher means more openings. Open a decade, then a year.')+'</p>';
+    var tail='<h2 style="margin-top:26px">'+L('喜忌和体用','Favorable elements, Body and Use')+'</h2>'+tyHTML(b)
+     +'<h2 style="margin-top:26px">'+L('胎元、命宫、身宫','Conception, Life and Body palaces')+'</h2>'+sanHTML(b)
+     +fsHTML(b);
+    var h='<h2>'+L('大运流年：逐年风险、灾祸和预防','Decades and years: risks and what to do')+'</h2><p>'+L('险：1 最平安，10 最要当心。喜：数字越大机会越多。点开大运看十年，再点哪一年看细节。','Risk: 1 is calm, 10 needs the most care. Luck: higher means more openings. Open a decade, then a year.')+'</p>';
     if(hot.length) h+='<h3>'+L('往后最要当心的年份','Years ahead that need the most care')+'</h3><div class="g7top">'+hot.map(function(d){return '<button data-g7j="'+d.y+'" style="background:'+bg(d.risk)+';color:'+col(d.risk)+'">'+d.y+' '+d.gz+' · '+L('险','risk')+' '+d.risk+(top(d)[0]?' · '+cat(top(d)[0],d)[z?'z':'e']:'')+'</button>';}).join('')+'</div>';
     if(hap.length) h+='<h3>'+L('往后机会最多的年份','Years ahead with the most luck')+'</h3><div class="g7top">'+hap.map(function(d){return '<button data-g7j="'+d.y+'" style="background:#e0eef5;color:#2f6d8f">'+d.y+' '+d.gz+' · '+L('喜','luck')+' '+d.luck+'</button>';}).join('')+'</div>';
     h+='<h3>'+L('八步大运','Eight decades')+'</h3>';
     chart.luck.forEach(function(l,li){
-      var ys=all.slice(li*10,li*10+10),y0=ys[0].y,is=open.d===l.age,cur=cy>=y0&&cy<=y0+9,gs=S.indexOf(l.gz[0]),v=v7(SE[gs])+v7(SE[BMAIN[B.indexOf(l.gz[1])]]);
+      var ys=all.slice(li*10,li*10+10),y0=ys[0].y,is=open.d===l.age,cur=cy>=y0&&cy<=y0+9,gs=S.indexOf(l.gz[0]),v=dlab(b,[gs,B.indexOf(l.gz[1])]);
       h+='<div class="g7de"><button class="g7dh'+(cur?' now':'')+'" data-g7d="'+l.age+'" aria-expanded="'+is+'"><span class="g7t"><span class="g7gz">'+l.gz+'</span><b>'+y0+'–'+(y0+9)+'</b><small>'+l.age+'–'+(l.age+9)+L('岁',' yrs')+' · '+(z?SS[godIdx(b.ds,gs)]+'运':SSE[godIdx(b.ds,gs)])+(cur?L(' · 现在',' · now'):'')+'</small><span class="g7sp" style="color:'+(v>0?'#2f7d49':v<0?'#b5502f':'#7a6a55')+'">'+(v>0?L('顺风','tailwind'):v<0?L('逆风','headwind'):L('有得有失','mixed'))+'</span></span>'
         +'<span class="g7s">'+ys.map(function(d){return '<span style="background:'+bg(d.risk)+';color:'+col(d.risk)+'">'+d.risk+'<i>'+(''+d.y).slice(2)+'</i></span>';}).join('')+'</span></button>';
-      if(is){ h+='<div class="g7db">';
-        if(!lock){ h+='<h5>'+L('这十年的大方向','The ten years in outline')+'</h5>'+(jiao(li)?'<p class="g7f">'+L('交运：约 '+jiao(li)[0]+' 年 '+jiao(li)[1]+' 月。','Starts around '+ME[jiao(li)[1]-1]+' '+jiao(li)[0]+'.')+'</p>':'')+decadeText(l)+decadeNotes(b,l,li); var dh=diff(mp(l,null),mp(null,null),l.age); if(dh.length) h+='<h5>'+L('盲派看这步运','Old-master notes on this decade')+'</h5>'+dh.map(hitHTML).join(''); }
+      if(is){ h+='<div class="g7db">'+decSum(b,l,ys,lock&&!cur);
+        if(!lock){ h+='<h5>'+L('这十年的大方向','The ten years in outline')+'</h5>'+(jiao(li)?'<p class="g7f">'+L('交运：约 '+jiao(li)[0]+' 年 '+jiao(li)[1]+' 月。','Starts around '+ME[jiao(li)[1]-1]+' '+jiao(li)[0]+'.')+'</p>':'')+(v<0?'':kidDom(b,decadeText(l)))+kidDom(b,decadeNotes(b,l,li));   /* MX268：逆风的大运不再接旧模块按十神写的那段（它会把正财运一律说成求财的好十年，和批注打架） */ var dh=kidF(b,diff(mp(l,null),mp(null,null),l.age).map(hitHTML)); if(dh.length) h+='<h5>'+L('盲派看这步运','Old-master notes on this decade')+'</h5>'+dh.join(''); }
         h+='<h5>'+L('一年一年看','Year by year')+'</h5>';
         ys.forEach(function(d){ var o=open.y===d.y; h+='<div class="g7y'+(d.y===cy?' now':'')+'" id="g7y'+d.y+'"><button class="g7yh" data-g7y="'+d.y+'" aria-expanded="'+o+'"><span class="g7a"><b>'+d.y+' '+d.gz+'</b><small>'+d.age+L('岁',' yrs')+'</small><span class="g7r2">'+chip(d.risk,L('险','risk'))+gchip(d.luck)+'</span></span><span class="g7l">'+line(d)+'</span></button>';
           if(o) h+='<div class="g7yb">'+(lock&&d.y!==cy?'<div style="padding:12px;border-radius:12px;background:rgba(192,112,74,.1);text-align:center"><p>'+L('今年免费看。其他年份的细批是会员内容。','This year is free. The other years’ full notes are in Plus.')+'</p><button data-g7pay="1" style="border:0;border-radius:13px;padding:11px 18px;font-weight:700;font-size:15px;color:#fff;background:#b0603b;margin-top:6px">'+L('免费试用 3 天','Try 3 days free')+'</button></div>':'<p><b style="color:'+col(d.risk)+'">'+L('这一年风险 ','Risk ')+d.risk+'/10 · '+word(d.risk)+'</b></p>'+yearHTML(b,d))+'</div>';
           h+='</div>'; });
         h+='</div>'; }
       h+='</div>'; });
+    h+=tail;
     h+='<p class="g7note">'+L('流年从立春（2 月 4 日前后）算起。评级是按传统断法一条条加出来的分，不是出事的概率；我们拿书上 251 个真人、304 个出过事的年份考过它，命中率跟随便猜差不多。所以请当传统文化来看：高分的年份是提醒你系好安全带，不是说会出事；低分的年份也不等于保险。身体、官司、钱的大事，请找医生、律师和专业的人。','A year starts at Start of Spring, around February 4. The rating adds up traditional rules; it is not a probability. We tested it on 251 published cases with 304 known bad years, and it did about as well as guessing. Read it as tradition: a high number means “buckle up”, not “this will happen”, and a low number is no guarantee. For health, legal or money matters, see a professional.')+'</p>';
-    host.innerHTML=h; }
+    host.innerHTML=kidNow(b)?kidScrub(h):h; }
   function mount(){
     try{ var bp=document.getElementById('bpOverview'); if(!bp||typeof chart==='undefined'||!chart||!chart.meta) return; var card=bp.closest('.card'); if(!card) return;
       var host=document.getElementById('mx267');
@@ -38409,12 +38500,14 @@ document.addEventListener('click',function(e){try{var t=e.target&&e.target.close
         card.parentNode.insertBefore(host,card); }
       var st=window.__mx213||{},k=[JSON.stringify(chart.P),chart.male,chart.meta.y,lang,!!st.gated,!!st.owned].join();
       if(k!==key||!host.firstChild){ if(k.split(',en,')[0]!==key.split(',en,')[0]&&JSON.stringify(chart.P)!==host.dataset.p){ open={d:null,y:null}; host.dataset.p=JSON.stringify(chart.P); } key=k; render(); }
+      if(navK!==key||!document.getElementById('mx268c')||!document.getElementById('mx268t')){ navK=key; navs(); }
+      kidHide();
     }catch(e){ if(window.console) console.warn('mx267',e); } }
   /* 两个写错名字的折叠按钮 */
   function names(){ try{ document.querySelectorAll('.mx203fold').forEach(function(w){ var id=w.getAttribute('data-fid'),l=w.querySelector('.mx203btn .l'),n=0; if(!l) return;
       if(id==='mpZhiduan') n=L('盲派直断 · 命里带的断语','Old-master sayings in your chart'); if(id==='bpArc') n=L('大运走势图和总览','Decade curve and overview'); if(n&&l.textContent!==n) l.textContent=n; }); }catch(e){} }
   function boot(){ var s=document.createElement('style'); s.id='mx267css'; s.textContent=CSS; document.head.appendChild(s); mount(); names(); setInterval(function(){ mount(); names(); },700); }
-  window.__mx267api={seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
+  window.__mx267api={fs:function(){var b=base();return {gua:fsGua(b),t:FS_T[fsGua(b)]};},dfav:function(s0,b0){return dfav(base(),[s0,b0]);},seasons:function(y){return seasons(base(),ysb(y)[1]).map(function(p){return CG[p[0]][0]+CG[p[1]][0];});},nine:nine,year:function(y){return yearCalc(base(),y);},san:san,render:render};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
